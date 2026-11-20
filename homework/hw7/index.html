@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Homework 7: almost sure convergence, convergence in probability, in mean square and in distribution, their role in the Law of Large Numbers and the Central Limit Theorem, the origin of √n, and Bayes' theorem with prior, likelihood and posterior on security examples.">
+  <meta name="theme-color" content="#fbfcfa">
+  <title>Statistics in Cybersecurity</title>
+  <link rel="icon" type="image/png" href="../../images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <style>
+    .data-table td { font-variant-numeric: tabular-nums; }
+    /* Implication diagram between the modes of convergence */
+    .modes-diagram { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 0.5rem 0.75rem; align-items: center; margin: 1.25rem 0; text-align: center; }
+    .modes-diagram .mode { border: 1px solid var(--color-border); border-radius: 8px; padding: 0.6rem 0.5rem; background: var(--color-subtle); font-weight: 600; }
+    .modes-diagram .mode small { display: block; font-weight: 400; color: var(--color-muted); }
+    .modes-diagram .arrow { font-size: 1.4rem; color: var(--color-accent); }
+    .modes-diagram .note { grid-column: 1 / -1; font-size: 0.9rem; color: var(--color-muted); }
+    @media (max-width: 640px) {
+      .modes-diagram { grid-template-columns: 1fr; }
+      .modes-diagram .arrow:not(.arrow--up) { transform: rotate(90deg); }
+      .modes-diagram .arrow--up { display: none; }
+      .modes-diagram .mode, .modes-diagram .arrow { grid-column: auto !important; }
+    }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <script defer src="../../js/homework-data.js"></script>
+  <script defer src="../../js/render.js"></script>
+  <script defer src="../../js/main.js"></script>
+  <script defer src="./convergence.js"></script>
+  <script defer src="./hw7.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../../index.html" aria-label="Statistics in Cybersecurity home">
+          <i class="fa-solid fa-book-open brand-icon" aria-hidden="true"></i>
+          <span>Giada De Sanctis 2046739</span>
+        </a>
+        <div class="header-actions">
+          <nav class="site-nav" id="primary-navigation" data-site-nav aria-label="Primary navigation">
+            <ul class="nav-links">
+              <li><a class="nav-link" data-nav-section="home" href="../../index.html"><i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>Home</a></li>
+              <li><a class="nav-link" data-nav-section="homework" href="../../homework.html"><i class="fa-solid fa-book-open nav-icon" aria-hidden="true"></i>Homework</a></li>
+              <li><a class="nav-link" data-nav-section="about" href="../../about.html"><i class="fa-solid fa-user nav-icon" aria-hidden="true"></i>About</a></li>
+            </ul>
+          </nav>
+          <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false">
+            <span aria-hidden="true">☰</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <article class="post-content container reading-width reading-width--roomy" data-render-math>
+        <header class="post-header">
+          <p class="eyebrow">Homework 7 · Convergence and Bayesian inference</p>
+          <h1>Homework 7</h1>
+          <h2>Modes of Convergence, the √n Rate and Bayesian Updating of Security Beliefs</h2>
+          <p class="homework-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><time datetime="2026-11-20">20/11/2026</time></p>
+        </header>
+
+        <!-- ================================================================== EXERCISE 1 -->
+        <section class="exercise" aria-labelledby="ex1-heading">
+          <p class="eyebrow">Exercise 1</p>
+          <h2 id="ex1-heading">Modes of Convergence in Probability Theory</h2>
+
+          <section class="hw-card" aria-labelledby="why-heading">
+            <h3 id="why-heading">Why a sequence of random variables needs more than one notion of limit</h3>
+            <p>A sequence of numbers $a_n$ either converges to $a$ or it does not. A random variable $X_n$ is a <strong>function</strong> $X_n : \Omega \to \mathbb{R}$ on a probability space $(\Omega, \mathcal{F}, P)$, and a sequence of functions can approach a limit in several non-equivalent ways: at every point, at most points, on average, or only through the shape of its distribution. Each of these gives a mode of convergence, and the main theorems of probability and statistics are statements about one specific mode. In what follows $X_n$ and $X$ are defined on the same space (except for convergence in distribution, which does not need it) and $\varepsilon &gt; 0$ is arbitrary.</p>
+          </section>
+
+          <!-- ============================================================ definitions -->
+          <section class="hw-card" aria-labelledby="def-heading">
+            <h3 id="def-heading">The four main modes</h3>
+
+            <h4>Almost sure convergence</h4>
+            <div class="formula-block">$$X_n \xrightarrow{\text{a.s.}} X \iff P\left(\left\{\omega :\ \lim_{n\to\infty} X_n(\omega) = X(\omega)\right\}\right) = 1$$</div>
+            <p>For almost every outcome $\omega$, that is for almost every <strong>realized sample path</strong> $X_1(\omega), X_2(\omega), \dots$, the ordinary numerical sequence converges. It is the closest to pointwise convergence of functions, and it is a statement about whole trajectories. An equivalent form, which is the one checked in the simulations below, is</p>
+            <div class="formula-block">$$X_n \xrightarrow{\text{a.s.}} X \iff \lim_{n\to\infty} P\left(\sup_{m \ge n} |X_m - X| &gt; \varepsilon\right) = 0 \quad \text{for every } \varepsilon &gt; 0$$</div>
+            <p>i.e. the probability that the path <em>ever again</em> leaves the band of half-width $\varepsilon$ after time $n$ goes to zero. A practical sufficient condition is the first Borel–Cantelli lemma: if $\sum_n P(|X_n - X| &gt; \varepsilon) &lt; \infty$ for every $\varepsilon$, then $X_n \to X$ almost surely.</p>
+
+            <h4>Convergence in probability</h4>
+            <div class="formula-block">$$X_n \xrightarrow{P} X \iff \lim_{n\to\infty} P\left(|X_n - X| &gt; \varepsilon\right) = 0 \quad \text{for every } \varepsilon &gt; 0$$</div>
+            <p>At each <strong>fixed</strong> large $n$, a large deviation is unlikely. Nothing is said about the same path at different times: the set of outcomes where $|X_n - X| &gt; \varepsilon$ can become smaller and smaller while moving around $\Omega$, so that every path deviates again infinitely often. The difference with the previous definition is just the position of the supremum, $P(|X_n - X| &gt; \varepsilon)$ against $P(\sup_{m\ge n}|X_m - X| &gt; \varepsilon)$, and it is exactly the difference between the weak and the strong law of large numbers.</p>
+
+            <h4>Convergence in mean square ($L^2$)</h4>
+            <div class="formula-block">$$X_n \xrightarrow{L^2} X \iff \lim_{n\to\infty} E\left[(X_n - X)^2\right] = 0$$</div>
+            <p>The <strong>average squared distance</strong> goes to zero (more generally, $L^p$ convergence uses $E|X_n - X|^p$). It requires finite second moments and is the natural mode for estimators, because $E[(\hat\theta_n - \theta)^2]$ is the <strong>mean squared error</strong>, which decomposes into $\operatorname{Var}(\hat\theta_n) + \operatorname{bias}^2$. An estimator converges in $L^2$ to $\theta$ exactly when both its variance and its bias vanish. It is also the easiest mode to verify, since it only needs a computation of moments, and through Markov's inequality it gives convergence in probability with an explicit rate:</p>
+            <div class="formula-block">$$P(|X_n - X| &gt; \varepsilon) \le \frac{E[(X_n - X)^2]}{\varepsilon^2}$$</div>
+
+            <h4>Convergence in distribution (weak convergence)</h4>
+            <div class="formula-block">$$X_n \xrightarrow{d} X \iff \lim_{n\to\infty} F_{X_n}(x) = F_X(x) \quad \text{at every point } x \text{ where } F_X \text{ is continuous}$$</div>
+            <p>Only the <strong>laws</strong> converge; the random variables themselves need not get close, and they may even live on different probability spaces. Equivalent characterizations are $E[g(X_n)] \to E[g(X)]$ for every bounded continuous $g$ (the definition of weak convergence of measures), and, by Lévy's continuity theorem, the pointwise convergence of the characteristic functions $\varphi_{X_n}(t) \to \varphi_X(t)$, which is the standard route to the CLT. The exception at discontinuity points is necessary: $X_n = 1/n$ converges in distribution to $0$, but $F_{X_n}(0) = 0$ for all $n$ while $F_X(0) = 1$.</p>
+          </section>
+
+          <!-- ============================================================ relations -->
+          <section class="hw-card" aria-labelledby="rel-heading">
+            <h3 id="rel-heading">How the modes are related</h3>
+            <div class="modes-diagram" role="img" aria-label="Almost sure convergence and mean-square convergence each imply convergence in probability, which implies convergence in distribution">
+              <div class="mode">almost sure<small>every path converges</small></div>
+              <div class="arrow" aria-hidden="true">⇒</div>
+              <div class="mode">in probability<small>large deviations rare at each n</small></div>
+              <div class="arrow" aria-hidden="true">⇒</div>
+              <div class="mode">in distribution<small>only the laws converge</small></div>
+              <div class="arrow arrow--up" style="grid-column: 3" aria-hidden="true">⇑</div>
+              <div class="mode" style="grid-column: 3">in mean square $L^2$<small>MSE → 0, implies $L^1$ and in probability</small></div>
+              <p class="note">Mean square ⇒ in probability (Markov). Almost sure and $L^2$ are not comparable: neither implies the other. In distribution to a <em>constant</em> $c$ ⇒ in probability to $c$.</p>
+            </div>
+            <p>The proofs of the arrows are short:</p>
+            <ul>
+              <li><strong>a.s. ⇒ in probability</strong>: $P(|X_n - X| &gt; \varepsilon) \le P(\sup_{m\ge n}|X_m - X| &gt; \varepsilon) \to 0$.</li>
+              <li><strong>$L^2$ ⇒ in probability</strong>: Markov's inequality above.</li>
+              <li><strong>in probability ⇒ in distribution</strong>: for any $\delta &gt; 0$, $F_{X_n}(x) \le F_X(x + \delta) + P(|X_n - X| &gt; \delta)$ and $F_X(x - \delta) - P(|X_n - X| &gt; \delta) \le F_{X_n}(x)$; let $n \to \infty$ and then $\delta \to 0$ at a continuity point.</li>
+              <li><strong>in distribution to a constant ⇒ in probability</strong>: $P(|X_n - c| &gt; \varepsilon) \le F_{X_n}(c - \varepsilon) + 1 - F_{X_n}(c + \varepsilon) \to 0 + 1 - 1 = 0$. This is why the LLN can be stated either way.</li>
+            </ul>
+            <p>None of the other implications holds. Three classical counterexamples, all built on $U \sim \text{Uniform}(0,1)$:</p>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th scope="col">Sequence</th><th scope="col">a.s.</th><th scope="col">in prob.</th><th scope="col">$L^2$</th><th scope="col">in distr.</th><th scope="col">What it shows</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Typewriter: $X_n = \mathbf 1\{U \in [j2^{-k}, (j+1)2^{-k})\}$, $n = 2^k + j$</th><td>no</td><td>yes</td><td>yes</td><td>yes</td><td>in probability (and $L^2$) does not imply a.s.</td></tr>
+                  <tr><th scope="row">Escaping spike: $Y_n = n\,\mathbf 1\{U &lt; 1/n\}$</th><td>yes</td><td>yes</td><td>no</td><td>yes</td><td>a.s. does not imply $L^2$ (not even $L^1$)</td></tr>
+                  <tr><th scope="row">Mirror: $Z \sim N(0,1)$, $W_n = (-1)^n Z$</th><td>no</td><td>no</td><td>no</td><td>yes</td><td>in distribution does not imply in probability</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h4>The typewriter: in probability but not almost surely</h4>
+            <p>In generation $k$ an interval of length $2^{-k}$ sweeps $[0,1)$ in $2^k$ steps. At step $n$, $P(X_n = 1) = E[X_n^2] = 2^{-k} \to 0$, so $X_n \to 0$ in probability and in $L^2$. But every point $U$ is covered once in every generation, so <strong>every path</strong> contains infinitely many 1s and $\limsup X_n(U) = 1$: the sequence converges almost surely nowhere. Each row below is one path; the orange cells are the 1s.</p>
+            <figure class="chart chart--full"><figcaption><strong>Eight sample paths of the typewriter sequence</strong>The 1s become rarer in each column block, yet every row keeps receiving one per generation</figcaption><div data-chart="typewriter"></div></figure>
+            <p>In security terms: if $X_n$ is the indicator that a scanner flags host $U$ at sweep $n$, the probability that a given host is flagged at a given sweep goes to zero, yet every host keeps being flagged forever. A statement about each time is not a statement about each trajectory.</p>
+            <h4>The escaping spike: almost surely but not in mean square</h4>
+            <p>For each fixed $U = u &gt; 0$, $Y_n(u) = 0$ as soon as $n &gt; 1/u$, so $Y_n \to 0$ almost surely. But the rare non-zero value is huge: $E[Y_n] = n \cdot \frac1n = 1$ and $E[Y_n^2] = n^2 \cdot \frac1n = n \to \infty$. The mass of the expectation escapes to infinity on a shrinking set, which is the typical failure of uniform integrability. In a risk setting this is a loss that becomes rarer and rarer while its expected value stays constant: almost sure convergence of the loss to zero would be a dangerously optimistic summary.</p>
+            <div data-spike></div>
+            <h4>The mirror: in distribution only</h4>
+            <p>Since $Z$ and $-Z$ have the same law, $W_n \sim N(0,1)$ for every $n$ and trivially $W_n \xrightarrow{d} Z$. But $|W_n - Z| = 2|Z|$ for odd $n$, which does not shrink. Convergence in distribution only says that histograms of $W_n$ look like the histogram of $Z$; it says nothing about the individual values. This is precisely the kind of statement the CLT makes.</p>
+          </section>
+
+          <!-- ============================================================ LLN -->
+          <section class="hw-card" aria-labelledby="lln-heading">
+            <h3 id="lln-heading">The Law of Large Numbers: the same limit in three modes</h3>
+            <p>Let $X_1, X_2, \dots$ be i.i.d. with mean $\mu$ and $\bar X_n = \frac1n \sum_{i=1}^n X_i$.</p>
+            <ul>
+              <li><strong>$L^2$ law</strong> (finite variance $\sigma^2$): by the additivity of the variance for uncorrelated terms, $E[(\bar X_n - \mu)^2] = \operatorname{Var}(\bar X_n) = \sigma^2/n \to 0$.</li>
+              <li><strong>Weak law</strong> (WLLN): $\bar X_n \xrightarrow{P} \mu$. With finite variance it follows in one line from Chebyshev, $P(|\bar X_n - \mu| &gt; \varepsilon) \le \sigma^2/(n\varepsilon^2)$; Khinchin's version only needs $E|X_1| &lt; \infty$.</li>
+              <li><strong>Strong law</strong> (SLLN, Kolmogorov): $\bar X_n \xrightarrow{\text{a.s.}} \mu$ if and only if $E|X_1| &lt; \infty$. With a finite fourth moment, $P(|\bar X_n - \mu| &gt; \varepsilon) \le C/(n^2\varepsilon^4)$ is summable and Borel–Cantelli gives the result; the general proof uses truncation (or Etemadi's argument).</li>
+            </ul>
+            <p>The strong law is what justifies the <strong>frequentist interpretation of probability</strong> on a single long run: the relative frequency of compromised logins observed by <em>one</em> monitoring system converges to the true probability, not just "on average over imaginary repetitions". The weak law is enough for the <strong>consistency</strong> of estimators ($\hat\theta_n \xrightarrow{P} \theta$), and the $L^2$ law quantifies the error, giving the rate $\sigma/\sqrt n$.</p>
+            <p>The simulation draws 300 independent paths of the running mean, each of length 5,000, and estimates the three quantities on the same paths: the fraction of paths outside the band at time $n$ (convergence in probability), the fraction that leave the band <em>at some time</em> $m \ge n$ up to 5,000 (almost sure convergence; with a finite horizon this slightly underestimates the supremum over all $m$), and the mean squared error.</p>
+            <form class="lab-controls" data-lln-form>
+              <label class="lab-grow">Distribution of X<sub>i</sub> <select name="dist">
+                <option value="bernoulli" selected>Bernoulli(0.1): a login attempt succeeds</option>
+                <option value="exponential">Exponential(1): time between two alerts</option>
+                <option value="uniform">Uniform(0, 1): normalized packet size</option>
+                <option value="pareto">Pareto(α = 3): size of an exfiltrated file</option>
+              </select></label>
+              <label>Band half-width ε (in units of σ) <select name="eps">
+                <option value="0.05">0.05 σ</option>
+                <option value="0.1" selected>0.1 σ</option>
+                <option value="0.2">0.2 σ</option>
+              </select></label>
+              <button class="lab-button lab-button--secondary" type="button" data-lln-rerun><i class="fa-solid fa-rotate" aria-hidden="true"></i>New paths</button>
+            </form>
+            <div class="stat-row" data-lln-tiles></div>
+            <figure class="chart chart--full"><figcaption><strong>Running means $\bar X_n$ of 25 paths</strong>All paths enter the band around μ and, eventually, stay there</figcaption><div data-chart="paths"></div></figure>
+            <figure class="chart chart--full"><figcaption><strong>Weak against strong law</strong>The orange curve is always above the blue one: leaving the band at some later time is more likely than being outside at time n</figcaption><div data-chart="probs"></div></figure>
+            <figure class="chart chart--full"><figcaption><strong>Mean squared error</strong>On a log–log scale, a line of slope −1: $L^2$ convergence at rate σ²/n</figcaption><div data-chart="mse"></div></figure>
+            <p>Both probabilities go to zero, as the WLLN and the SLLN say, and the almost-sure curve lags behind: it is the probability of a union of events, so it decays more slowly. The Chebyshev bound is valid but very loose, because it uses only the variance; the CLT gives the much sharper approximation $P(|\bar X_n - \mu| &gt; \varepsilon) \approx 2(1 - \Phi(\varepsilon\sqrt n/\sigma))$. The heavy-tailed Pareto case converges visibly more slowly in the first hundred steps, because of occasional very large observations, but its variance is finite and the $\sigma^2/n$ line still holds.</p>
+          </section>
+
+          <!-- ============================================================ CLT -->
+          <section class="hw-card" aria-labelledby="clt-heading">
+            <h3 id="clt-heading">The Central Limit Theorem: convergence in distribution</h3>
+            <p>The LLN says that $\bar X_n - \mu \to 0$; this is a <em>degenerate</em> limit and carries no information about the size of the fluctuations. The CLT zooms in at exactly the right scale. If the $X_i$ are i.i.d. with mean $\mu$ and finite variance $\sigma^2 &gt; 0$ (Lindeberg–Lévy),</p>
+            <div class="formula-block">$$Z_n = \frac{S_n - n\mu}{\sigma\sqrt n} = \frac{\sqrt n\,(\bar X_n - \mu)}{\sigma} \xrightarrow{d} N(0, 1)$$</div>
+            <p>The convergence is <strong>only in distribution</strong>, and it could not be stronger: $Z_{2n}$ and $Z_n$ are strongly dependent but not close (their correlation is $1/\sqrt 2$), so $Z_n$ does not converge in probability to anything. What converges are probabilities of the form $P(a \le Z_n \le b) \to \Phi(b) - \Phi(a)$, uniformly in $a, b$, and with an error of order $1/\sqrt n$ by the Berry–Esseen theorem:</p>
+            <div class="formula-block">$$\sup_x |P(Z_n \le x) - \Phi(x)| \le \frac{C\, E|X_1 - \mu|^3}{\sigma^3 \sqrt n}, \qquad C &lt; 0.48$$</div>
+            <p>Extensions keep the same structure: the Lindeberg–Feller CLT for independent, non-identically distributed terms (no single term dominates the variance), the multivariate CLT, and CLTs for weakly dependent sequences and martingales, where the variance must be replaced by the long-run variance (see the dependence section below).</p>
+            <form class="lab-controls" data-clt-form>
+              <label class="lab-grow">Distribution of X<sub>i</sub> <select name="dist">
+                <option value="bernoulli">Bernoulli(0.1)</option>
+                <option value="exponential" selected>Exponential(1)</option>
+                <option value="uniform">Uniform(0, 1)</option>
+                <option value="pareto">Pareto(α = 3)</option>
+              </select></label>
+              <label>n <select name="n">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="30" selected>30</option>
+                <option value="100">100</option>
+                <option value="500">500</option>
+              </select></label>
+              <label>Scaling exponent α <select name="alpha">
+                <option value="0.3">0.3</option>
+                <option value="0.5" selected>0.5 (√n)</option>
+                <option value="0.7">0.7</option>
+                <option value="1">1 (sample mean)</option>
+              </select></label>
+            </form>
+            <div class="stat-row" data-clt-tiles></div>
+            <figure class="chart chart--full"><figcaption><strong>Distribution of $(S_n - n\mu)/(\sigma n^\alpha)$</strong>20,000 simulated sums, with the standard normal density</figcaption><div data-chart="clt"></div></figure>
+            <p>With $\alpha = 1/2$ the histogram approaches the bell curve as $n$ grows, faster for the symmetric uniform and slower for the skewed exponential and Pareto. Bernoulli sums live on a lattice, so the histogram stays spiky at small $n$ even though the CDFs converge. Any other exponent fails: with $\alpha &lt; 1/2$ the spread grows without bound, with $\alpha &gt; 1/2$ it collapses to a point (which is the LLN when $\alpha = 1$).</p>
+            <h4>Distance from normality (Kolmogorov–Smirnov, 4,000 sums each)</h4>
+            <div data-ks></div>
+            <p>The distance decreases roughly like $1/\sqrt n$ for the skewed distributions, as Berry–Esseen predicts, until it reaches the Monte Carlo noise floor. The sample size needed for "the CLT applies" depends on the skewness of the data: the rule of thumb $n \ge 30$ is fine for the uniform, not for the Pareto.</p>
+
+            <h4>Other important results built on these modes</h4>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th scope="col">Result</th><th scope="col">Statement</th><th scope="col">Mode</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Consistency</th><td>$\hat\theta_n \to \theta$; e.g. MLE, sample quantiles, $S_n^2 \to \sigma^2$</td><td>in probability (weak) or a.s. (strong)</td></tr>
+                  <tr><th scope="row">Glivenko–Cantelli</th><td>$\sup_x |\hat F_n(x) - F(x)| \to 0$: the empirical CDF learns the whole distribution</td><td>a.s.</td></tr>
+                  <tr><th scope="row">Continuous mapping</th><td>if $X_n \to X$ and $g$ is continuous, then $g(X_n) \to g(X)$</td><td>preserves each of a.s., P, d</td></tr>
+                  <tr><th scope="row">Slutsky</th><td>$X_n \xrightarrow{d} X$, $Y_n \xrightarrow{P} c$ ⇒ $X_n Y_n \xrightarrow{d} cX$; justifies replacing $\sigma$ with $S_n$: $\sqrt n(\bar X_n - \mu)/S_n \xrightarrow{d} N(0,1)$</td><td>mixes P and d</td></tr>
+                  <tr><th scope="row">Delta method</th><td>$\sqrt n(g(\hat\theta_n) - g(\theta)) \xrightarrow{d} N(0, g'(\theta)^2\sigma^2)$</td><td>d</td></tr>
+                  <tr><th scope="row">Asymptotic normality of the MLE</th><td>$\sqrt n(\hat\theta_n - \theta) \xrightarrow{d} N(0, I(\theta)^{-1})$</td><td>d</td></tr>
+                  <tr><th scope="row">Bernstein–von Mises</th><td>the posterior of $\sqrt n(\theta - \hat\theta_n)$ approaches $N(0, I(\theta)^{-1})$ (see Exercise 2)</td><td>d, in probability</td></tr>
+                  <tr><th scope="row">Law of the iterated logarithm</th><td>$\limsup_n \dfrac{S_n - n\mu}{\sigma\sqrt{2n\log\log n}} = 1$</td><td>a.s.: the exact size of the a.s. fluctuations</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ============================================================ sqrt n -->
+          <section class="hw-card" aria-labelledby="sqrt-heading">
+            <h3 id="sqrt-heading">Why √n: additivity of the variance and the role of independence</h3>
+            <p>The variance of a sum is</p>
+            <div class="formula-block">$$\operatorname{Var}\left(\sum_{i=1}^n X_i\right) = \sum_{i=1}^n \operatorname{Var}(X_i) + 2\sum_{i&lt;j} \operatorname{Cov}(X_i, X_j)$$</div>
+            <p>If the $X_i$ are <strong>independent</strong>, or just uncorrelated, all $n(n-1)/2$ covariances vanish and the variance is <strong>additive</strong>: $\operatorname{Var}(S_n) = n\sigma^2$. Variances add, so standard deviations, which are what measure the size of the fluctuations in the units of the data, add only in quadrature:</p>
+            <div class="formula-block">$$\operatorname{sd}(S_n) = \sigma\sqrt n, \qquad \operatorname{sd}(\bar X_n) = \frac{\sigma}{\sqrt n}$$</div>
+            <p>Independent errors partially <strong>cancel</strong>: positive and negative deviations offset each other, and the sum of $n$ of them grows like $\sqrt n$, not like $n$. The signal (the mean $n\mu$) grows like $n$, the noise like $\sqrt n$, so the signal-to-noise ratio improves like $\sqrt n$. Every scaling $n^\alpha$ of the centred sum therefore has spread $n^{1/2 - \alpha}$, and $\alpha = 1/2$ is the <strong>only</strong> one that gives a non-degenerate limit:</p>
+            <div class="formula-block">$$\frac{S_n - n\mu}{n^\alpha} \quad \longrightarrow \quad \begin{cases} \text{spread} \to \infty & \alpha &lt; 1/2 \\ N(0, \sigma^2) \text{ in distribution} & \alpha = 1/2 \ \text{(CLT)} \\ 0 \text{ a.s. and in } L^2 & \alpha &gt; 1/2 \ \ (\alpha = 1 \text{: LLN}) \end{cases}$$</div>
+            <figure class="chart chart--full"><figcaption><strong>Spread of the centred sum divided by $n^\alpha$</strong>Dots: simulation (uniform data, 1,500 sums per point). Dashed lines: theory, slope 1/2 − α</figcaption><div data-chart="scaling"></div></figure>
+            <p>The LLN and the CLT are two views of the same fact: the error $\bar X_n - \mu$ is of order $\sigma/\sqrt n$. The LLN states that it goes to zero; the CLT magnifies it by $\sqrt n$ and describes its shape. Between the two scales sits the law of the iterated logarithm, which shows that an individual path wanders up to $\sigma\sqrt{2n\log\log n}$, slightly more than $\sqrt n$.</p>
+            <h4>√n in statistical inference</h4>
+            <ul>
+              <li><strong>Standard errors.</strong> $\operatorname{SE}(\bar X_n) = \sigma/\sqrt n$, $\operatorname{SE}(\hat p) = \sqrt{p(1-p)/n}$; the confidence interval $\bar X_n \pm z_{1-\alpha/2}\, S_n/\sqrt n$ comes directly from the CLT and Slutsky.</li>
+              <li><strong>Sample size planning.</strong> The margin of error is proportional to $1/\sqrt n$: to halve it the sample must be <strong>four</strong> times larger, to gain one decimal digit of precision a hundred times larger. Estimating a 10% phishing click rate to ±1 point at 95% needs about $1.96^2 \cdot 0.1 \cdot 0.9/0.01^2 \approx 3{,}460$ e-mails.</li>
+              <li><strong>Test statistics.</strong> $z$ and $t$ statistics are $\sqrt n \times$ (effect / standard deviation). For a fixed effect they grow like $\sqrt n$, which is why huge security logs make every small difference "significant" (Homework 6, where $\chi^2$ grew linearly with $n$).</li>
+              <li><strong>Monte Carlo.</strong> The error of every simulation on this page decreases like $1/\sqrt{\text{number of replications}}$, independently of the dimension of the problem.</li>
+              <li><strong>√n-consistency.</strong> Regular estimators (MLE, method of moments) have error $O_P(1/\sqrt n)$; faster rates appear only in irregular problems (e.g. estimating the end point of a uniform, rate $1/n$), slower ones in non-parametric estimation (kernel densities, rate $n^{-2/5}$).</li>
+            </ul>
+            <h4>When independence fails</h4>
+            <p>If observations are positively correlated the covariances no longer vanish and the variance of the mean is larger. For a stationary sequence with autocorrelation $\rho_h$,</p>
+            <div class="formula-block">$$\operatorname{Var}(\bar X_n) = \frac{\sigma^2}{n}\left[1 + 2\sum_{h=1}^{n-1}\left(1 - \frac hn\right)\rho_h\right] \approx \frac{\sigma^2}{n}\cdot\underbrace{\left(1 + 2\sum_{h\ge1}\rho_h\right)}_{\text{inflation factor } \tau}, \qquad n_{\text{eff}} = \frac{n}{\tau}$$</div>
+            <p>As long as the correlations decay fast enough ($\sum_h |\rho_h| &lt; \infty$), the rate is still $1/\sqrt n$, but with a larger constant: the LLN and CLT survive with the <em>long-run variance</em> $\tau\sigma^2$. If ignored, the naive standard error $\sigma/\sqrt n$ is too small and confidence intervals are too narrow. In the extreme case of perfect correlation ($X_i = X_1$ for all $i$) $\operatorname{Var}(\bar X_n) = \sigma^2$: averaging gains nothing and there is no LLN at all. Security data are often correlated: alerts arrive in bursts, consecutive packets of a flow share their properties, a single bot produces many failed logins. Below, $X_i$ is an AR(1) sequence with $N(0,1)$ marginals and $\rho_h = \rho^h$, for which $\tau = (1+\rho)/(1-\rho)$.</p>
+            <form class="lab-controls" data-dep-form>
+              <label>Lag-one correlation ρ <select name="rho">
+                <option value="-0.5">−0.5 (alternating)</option>
+                <option value="0">0 (independent)</option>
+                <option value="0.3">0.3</option>
+                <option value="0.6">0.6</option>
+                <option value="0.9" selected>0.9 (bursty alerts)</option>
+              </select></label>
+            </form>
+            <div class="stat-row" data-dep-tiles></div>
+            <figure class="chart chart--full"><figcaption><strong>Variance of the sample mean of a correlated sequence</strong>Still slope −1 for large n, but shifted up by the factor τ</figcaption><div data-chart="dep"></div></figure>
+            <div data-dep-table></div>
+            <p>With $\rho = 0.9$, a thousand correlated observations carry the information of only about 53 independent ones, and an interval built assuming independence covers the true mean in only about 35% of the cases instead of 95%. Negative correlation works the other way, and is exploited on purpose by antithetic variates in Monte Carlo. Independence is therefore not a technicality: it is what makes the variance additive and gives the clean $\sigma/\sqrt n$, and the first thing to check before quoting a standard error.</p>
+          </section>
+        </section>
+
+        <!-- ================================================================== EXERCISE 2 -->
+        <section class="exercise" aria-labelledby="ex2-heading">
+          <p class="eyebrow">Exercise 2</p>
+          <h2 id="ex2-heading">Conditional Probability, Bayes' Theorem and Statistical Inference</h2>
+
+          <section class="hw-card" aria-labelledby="cond-heading">
+            <h3 id="cond-heading">Conditional probability</h3>
+            <p>For events $A$, $B$ with $P(B) &gt; 0$,</p>
+            <div class="formula-block">$$P(A \mid B) = \frac{P(A \cap B)}{P(B)}$$</div>
+            <p>Conditioning on $B$ restricts the sample space to $B$ and renormalizes. $P(\cdot \mid B)$ is itself a probability measure, so everything that holds for probabilities holds for conditional probabilities. Three rules follow immediately:</p>
+            <ul>
+              <li><strong>Multiplication (chain) rule</strong>: $P(A \cap B) = P(A \mid B)P(B) = P(B \mid A)P(A)$, and $P(A_1 \cap \dots \cap A_n) = P(A_1)P(A_2 \mid A_1)\cdots P(A_n \mid A_1, \dots, A_{n-1})$.</li>
+              <li><strong>Law of total probability</strong>: if $B_1, \dots, B_k$ partition $\Omega$, $P(A) = \sum_i P(A \mid B_i)P(B_i)$.</li>
+              <li><strong>Independence</strong> (Homework 6) is the special case $P(A \mid B) = P(A)$: conditioning does not change anything.</li>
+            </ul>
+            <p>In <strong>probability theory</strong> conditioning is a modelling tool: one specifies a process step by step (a hacker first picks a target, then an attack, then succeeds or not) and computes joint probabilities with the chain rule. It is also generalized to conditioning on a random variable: $E[X \mid Y]$ is the best (mean-square) predictor of $X$ given $Y$, and Markov chains, martingales and filtering are all defined through conditional distributions.</p>
+            <p>In <strong>statistics</strong> conditioning is the way <strong>data enter</strong> the reasoning. A statistical model is a family of conditional distributions $p(x \mid \theta)$ of the data given the unknown parameter. Frequentist inference uses it at fixed $\theta$ ("if the click rate were 10%, how likely would 23 clicks out of 150 be?"); Bayesian inference turns it around and asks for $p(\theta \mid x)$. The two conditionals are different objects, and confusing them is the <strong>prosecutor's fallacy</strong>: $P(\text{alert} \mid \text{attack})$ can be 99% while $P(\text{attack} \mid \text{alert})$ is 9%, as the first example shows.</p>
+          </section>
+
+          <section class="hw-card" aria-labelledby="bayes-heading">
+            <h3 id="bayes-heading">Bayes' theorem: prior, likelihood, posterior</h3>
+            <p>Writing the chain rule in both orders and dividing gives Bayes' theorem. For a partition of hypotheses $H_1, \dots, H_k$ and observed evidence $E$,</p>
+            <div class="formula-block">$$P(H_i \mid E) = \frac{P(E \mid H_i)\,P(H_i)}{\sum_{j} P(E \mid H_j)\,P(H_j)}$$</div>
+            <p>and for a continuous parameter $\theta$ with data $x$,</p>
+            <div class="formula-block">$$\underbrace{\pi(\theta \mid x)}_{\text{posterior}} = \frac{\overbrace{L(\theta; x)}^{\text{likelihood}}\ \overbrace{\pi(\theta)}^{\text{prior}}}{\underbrace{m(x)}_{\text{evidence}}} \propto L(\theta; x)\,\pi(\theta), \qquad m(x) = \int L(\theta; x)\,\pi(\theta)\,d\theta$$</div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th scope="col">Component</th><th scope="col">What it is</th><th scope="col">Where it comes from</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Prior $\pi(\theta)$</th><td>the distribution of the uncertainty about $\theta$ <strong>before</strong> seeing the data</td><td>past data, expert knowledge, physical constraints, or a deliberately vague/reference choice</td></tr>
+                  <tr><th scope="row">Likelihood $L(\theta; x) = p(x \mid \theta)$</th><td>the probability of the observed data as a <strong>function of $\theta$</strong>, with $x$ fixed. It is <em>not</em> a density in $\theta$ and need not integrate to 1</td><td>the statistical model of how data are generated</td></tr>
+                  <tr><th scope="row">Evidence $m(x)$</th><td>the marginal probability of the data, averaging the model over the prior; a normalizing constant for $\theta$</td><td>law of total probability; used to compare models (Bayes factors)</td></tr>
+                  <tr><th scope="row">Posterior $\pi(\theta \mid x)$</th><td>the updated distribution of $\theta$ <strong>after</strong> seeing the data</td><td>Bayes' theorem: prior × likelihood, renormalized</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The <strong>likelihood is the only channel through which the data act</strong> (likelihood principle): two data sets with proportional likelihoods give the same posterior. The prior says which values of $\theta$ were plausible; the likelihood says which values explain the data well; the posterior is large where both are. In odds form, for two hypotheses, the update is a single multiplication by the <strong>likelihood ratio</strong> (Bayes factor):</p>
+            <div class="formula-block">$$\frac{P(H_1 \mid E)}{P(H_0 \mid E)} = \frac{P(E \mid H_1)}{P(E \mid H_0)} \times \frac{P(H_1)}{P(H_0)} \qquad \text{posterior odds} = \text{LR} \times \text{prior odds}$$</div>
+            <h4>Updating, and why it is central</h4>
+            <p>If data arrive in batches $x_1, x_2$ that are conditionally independent given $\theta$,</p>
+            <div class="formula-block">$$\pi(\theta \mid x_1, x_2) \propto p(x_2 \mid \theta)\,\underbrace{\pi(\theta \mid x_1)}_{\text{new prior}}$$</div>
+            <p>so the posterior after the first batch is the prior for the second, and the final result is the same as processing all data at once, in any order. Bayesian inference is therefore <strong>coherent learning</strong>: a single rule converts a state of knowledge plus evidence into a new state of knowledge. This is why it is central to Bayesian statistics: all inference (point estimates, intervals, tests, predictions) is read off one object, the posterior. The posterior mean minimizes the expected squared error, the median the absolute error, a 95% <strong>credible interval</strong> contains $\theta$ with posterior probability 0.95 (a direct statement, unlike a confidence interval), and the probability of a hypothesis is simply $P(\theta \in H_1 \mid x)$. Predictions for future data average the model over the posterior, $p(\tilde x \mid x) = \int p(\tilde x \mid \theta)\,\pi(\theta \mid x)\,d\theta$, which carries the parameter uncertainty into the forecast. In security this is the natural logic of spam filters, intrusion detection, threat intelligence and risk assessment, where beliefs must be revised continuously as alerts and logs arrive.</p>
+          </section>
+
+          <!-- ============================================================ example: alert -->
+          <section class="hw-card" aria-labelledby="alert-heading">
+            <h3 id="alert-heading">Example 1: does an IDS alert mean an attack? (the base-rate problem)</h3>
+            <p>An intrusion detection system flags a connection. The hypotheses are $H_1$: attack and $H_0$: benign. The <strong>prior</strong> is the base rate of attacks among connections; the <strong>likelihood</strong> of the evidence "alert" is the sensitivity $P(\text{alert} \mid \text{attack})$ under $H_1$ and the false-positive rate $P(\text{alert} \mid \text{benign})$ under $H_0$.</p>
+            <div class="formula-block">$$P(\text{attack} \mid \text{alert}) = \frac{P(\text{alert} \mid \text{attack})\,P(\text{attack})}{P(\text{alert} \mid \text{attack})\,P(\text{attack}) + P(\text{alert} \mid \text{benign})\,P(\text{benign})}$$</div>
+            <form class="lab-controls" data-alert-form>
+              <label>Prior P(attack) <select name="prior">
+                <option value="0.0001">0.01%</option>
+                <option value="0.001" selected>0.1%</option>
+                <option value="0.01">1%</option>
+                <option value="0.1">10%</option>
+                <option value="0.5">50%</option>
+              </select></label>
+              <label>Sensitivity P(alert | attack) <select name="sens">
+                <option value="0.8">80%</option>
+                <option value="0.95">95%</option>
+                <option value="0.99" selected>99%</option>
+              </select></label>
+              <label>False-positive rate P(alert | benign) <select name="fpr">
+                <option value="0.1">10%</option>
+                <option value="0.01" selected>1%</option>
+                <option value="0.001">0.1%</option>
+                <option value="0.0001">0.01%</option>
+              </select></label>
+            </form>
+            <div class="stat-row" data-alert-tiles></div>
+            <div data-alert-freq></div>
+            <figure class="chart chart--full"><figcaption><strong>Sequential updating with independent detectors</strong>Each further detector that alerts multiplies the odds by the same likelihood ratio</figcaption><div data-chart="alert"></div></figure>
+            <p>With the default values a detector that is "99% accurate" is right only 9% of the times it raises an alarm: the prior dominates because attacks are rare. This <strong>base-rate fallacy</strong> is the main reason for alert fatigue in security operations centres. The likelihood ratio of 99 multiplies the prior odds 1 : 999 into 1 : 10. Two remedies follow from the formula: lower the false-positive rate (a larger likelihood ratio), or raise the prior by triaging, i.e. sending to the detector only traffic that is already suspicious. A second, independent detector that also alerts takes the posterior to about 91%: the first posterior has become the new prior. The independence assumption matters here too; two detectors that share the same signature are not two pieces of evidence.</p>
+          </section>
+
+          <!-- ============================================================ example: beta binomial -->
+          <section class="hw-card" aria-labelledby="bb-heading">
+            <h3 id="bb-heading">Example 2: estimating a phishing click rate (Beta–Binomial model)</h3>
+            <p>A simulated phishing campaign is sent to $n$ employees and $k$ of them click. The unknown parameter is the click rate $\theta \in [0, 1]$. If clicks are independent given $\theta$, the <strong>likelihood</strong> is binomial,</p>
+            <div class="formula-block">$$L(\theta; k) = \binom{n}{k}\theta^k(1-\theta)^{n-k}$$</div>
+            <p>A <strong>Beta prior</strong> $\pi(\theta) \propto \theta^{a-1}(1-\theta)^{b-1}$ has the same functional form, so the posterior is again a Beta (the Beta is <strong>conjugate</strong> to the binomial):</p>
+            <div class="formula-block">$$\pi(\theta \mid k) \propto \theta^{a+k-1}(1-\theta)^{b+n-k-1} \quad\Longrightarrow\quad \theta \mid k \sim \text{Beta}(a + k,\ b + n - k)$$</div>
+            <p>The prior acts like $a$ earlier clicks and $b$ earlier non-clicks: $a + b$ is its <strong>weight in pseudo-observations</strong>. The posterior mean is a weighted average of the prior mean and the maximum-likelihood estimate $k/n$,</p>
+            <div class="formula-block">$$E[\theta \mid k] = \frac{a + k}{a + b + n} = \underbrace{\frac{n}{a+b+n}}_{w}\cdot\frac kn + (1 - w)\cdot\frac{a}{a+b}$$</div>
+            <p>so the data dominate as soon as $n \gg a + b$. Choose a prior and the data:</p>
+            <form class="lab-controls" data-bb-form>
+              <label class="lab-grow">Prior <select name="prior">
+                <option value="uniform" selected>Uniform Beta(1, 1)</option>
+                <option value="jeffreys">Jeffreys Beta(½, ½)</option>
+                <option value="informed">Informed Beta(6, 34): past campaigns ≈ 15%</option>
+                <option value="optimistic">Over-optimistic Beta(2, 98): “≈ 2%”</option>
+                <option value="dogmatic">Dogmatic Beta(20, 980): “≈ 2%”, very confident</option>
+              </select></label>
+              <label>E-mails sent n <input name="n" type="number" min="0" max="100000" step="1" value="20"></label>
+              <label>Clicks k <input name="k" type="number" min="0" max="100000" step="1" value="3"></label>
+            </form>
+            <div class="stat-row" data-bb-tiles></div>
+            <figure class="chart chart--full"><figcaption><strong>Prior × likelihood → posterior</strong>The likelihood is rescaled to integrate to 1 so that it can be drawn on the same axis</figcaption><div data-chart="bb"></div></figure>
+            <h4>The same data under every prior</h4>
+            <div data-bb-table></div>
+            <p>With $n = 20$ and $k = 3$ the vague priors (uniform, Jeffreys) give posteriors close to the likelihood, with a wide 95% interval of about 5%–36%. The informed prior agrees with the data (15%) and shrinks the interval to 7%–25%: with little data, good prior information is worth real observations. The over-optimistic prior of 2% weighs 100 e-mails and drags the posterior mean down to about 4%, and the probability that the click rate exceeds 10% falls from 85% to below 1%: a manager reading only this posterior would conclude there is no problem. The dogmatic prior is barely moved. Raise $n$ to 200 and $k$ to 30: the three reasonable priors now agree on 15% within a fraction of a point, the over-optimistic one is still at 11%, and the dogmatic one at 4%, still needing many more data. Try also $k = 0$ with $n = 20$: the MLE says 0%, which no one believes, and the Wald interval collapses to a single point; every Bayesian posterior gives a non-zero rate with an honest interval, and this regularization of small samples is one of the main practical advantages of a prior.</p>
+
+            <h4>Sequential learning and the prior washing out</h4>
+            <p>Here the true click rate is $\theta = 0.15$ and e-mails are observed one by one; after each one the posterior becomes the prior for the next. The lines are posterior means, the shaded bands 95% credible intervals.</p>
+            <div class="lab-controls"><button class="lab-button lab-button--secondary" type="button" data-seq-rerun><i class="fa-solid fa-rotate" aria-hidden="true"></i>New sequence of e-mails</button></div>
+            <figure class="chart chart--full"><figcaption><strong>Posterior of θ as data accumulate, for four priors</strong>All posteriors concentrate around the true value, at speeds set by the weight of the prior</figcaption><div data-chart="seq"></div></figure>
+            <div data-seq-table></div>
+            <p>This links the two exercises. The posterior standard deviation is approximately $\sqrt{\theta(1-\theta)/n}$: <strong>the same $1/\sqrt n$</strong> as the frequentist standard error, because it comes from the same additivity of information over independent observations (the log-likelihood is a sum of $n$ independent terms). By the Bernstein–von Mises theorem, for any prior that is positive and continuous at the true $\theta$, the posterior converges in distribution to $N(\hat\theta_n, I(\theta)^{-1}/n)$, and credible intervals become asymptotically equal to confidence intervals. Posterior consistency is itself a law of large numbers: the posterior mass of any neighbourhood of the true $\theta$ goes to 1 almost surely. The exception is a prior that gives zero probability to the truth (Cromwell's rule): no amount of data can resurrect a value the prior excludes.</p>
+          </section>
+
+          <!-- ============================================================ discussion -->
+          <section class="hw-card" aria-labelledby="disc-heading">
+            <h3 id="disc-heading">Advantages, limitations and influence on conclusions</h3>
+            <h4>Choosing the prior</h4>
+            <ul>
+              <li><strong>Informative priors</strong> from past campaigns, industry reports or expert elicitation encode real knowledge and are most useful when data are scarce (a new type of attack, a small department).</li>
+              <li><strong>Weakly informative / reference priors</strong> (uniform, Jeffreys, wide normals) let the data speak while keeping estimates in a sensible range.</li>
+              <li><strong>Conjugate priors</strong> (Beta–Binomial, Gamma–Poisson for counts of incidents per day, Normal–Normal) give closed-form posteriors; with non-conjugate models the posterior is computed by MCMC or variational methods.</li>
+              <li><strong>Hierarchical priors</strong> let several groups (departments, servers) borrow strength from each other, shrinking noisy small-group estimates towards the overall rate.</li>
+            </ul>
+            <h4>Likelihood functions in security applications</h4>
+            <ul>
+              <li><strong>Bernoulli/binomial</strong>: success of logins, clicks, detections.</li>
+              <li><strong>Poisson</strong>: counts of alerts or incidents per time unit; a Gamma prior on the rate gives a Gamma posterior, used for anomaly detection when the observed count is improbable under the posterior predictive.</li>
+              <li><strong>Multinomial with independent features</strong>: naive Bayes spam and phishing filters multiply the likelihood ratios of the words in a message, $\log\text{posterior odds} = \log\text{prior odds} + \sum_w \log\frac{P(w \mid \text{spam})}{P(w \mid \text{ham})}$.</li>
+            </ul>
+            <h4>Advantages</h4>
+            <ul>
+              <li>Direct probability statements about the quantities of interest ("given 3 clicks out of 20, the probability that the click rate exceeds 10% is 85%"), which is what decision makers need.</li>
+              <li>Coherent sequential updating, natural for streaming security data.</li>
+              <li>Prior information and regularization: sensible answers with few data or zero counts.</li>
+              <li>Uncertainty is propagated into predictions and decisions (expected losses, costs of false alarms against missed attacks).</li>
+            </ul>
+            <h4>Limitations</h4>
+            <ul>
+              <li><strong>Subjectivity and sensitivity</strong>: with few data the conclusion depends on the prior, as the table above shows. A strong wrong prior can mislead for a long time; a prior sensitivity analysis should always be reported.</li>
+              <li><strong>The base rate must be right</strong>: in Example 1 the posterior moves from 1% to 50% when the prior changes over its plausible range. In security, base rates are often unknown and change when attackers adapt.</li>
+              <li><strong>The likelihood can be wrong</strong>: the binomial assumes independent clicks, but in reality colleagues forward the e-mail and clicks cluster, which, exactly as in the dependence section, makes the posterior too narrow. Bayes' theorem is exact; the model it is applied to is not.</li>
+              <li><strong>Computation</strong>: outside conjugate models the evidence integral is intractable and requires approximations.</li>
+              <li><strong>Interpretation</strong>: a credible interval is not a confidence interval, and its frequentist coverage is guaranteed only asymptotically.</li>
+            </ul>
+            <aside class="callout callout--info">
+              <strong>How priors influence statistical conclusions</strong>
+              <p>The influence of the prior is measured by its weight relative to the data, $a + b$ against $n$ in the Beta–Binomial model. When $n$ is small the prior matters and should be justified and stress-tested; when $n$ is large every reasonable prior gives the same answer and Bayesian and frequentist conclusions agree, at the $1/\sqrt n$ rate described in Exercise 1. The likelihood, through the model assumptions such as independence, matters at every sample size.</p>
+            </aside>
+          </section>
+
+          <!-- ============================================================ code -->
+          <section class="hw-card" aria-labelledby="code-heading">
+            <h3 id="code-heading">The code</h3>
+            <p>All figures are computed in the browser with seeded simulations (<a href="./convergence.js">convergence.js</a>). The core pieces:</p>
+            <div class="code-block">
+              <pre><code class="language-javascript">// LLN diagnostics on m paths of the running mean, at checkpoint n.
+const lastExit = paths.map((row) => {            // last time each path is outside the band
+  for (let t = N; t >= 1; t -= 1) if (Math.abs(row[t - 1] - mu) > eps) return t;
+  return 0;
+});
+const inProb = paths.filter((row) => Math.abs(row[n - 1] - mu) > eps).length / m; // P(|X̄ₙ − μ| > ε)
+const asTail = lastExit.filter((t) => t >= n).length / m;                          // P(sup_{t≥n} ... > ε)
+const mse    = paths.reduce((s, row) => s + (row[n - 1] - mu) ** 2, 0) / m;        // ≈ σ²/n
+
+// CLT: (Sₙ − nμ) / (σ n^α); only α = 1/2 has a non-degenerate limit.
+let s = 0;
+for (let i = 0; i < n; i += 1) s += dist.draw(random);
+const z = (s - n * dist.mu) / (dist.sigma * n ** alpha);
+
+// Bayes for an alert, and the conjugate Beta-Binomial update.
+const posteriorAlert = (sens * prior) / (sens * prior + fpr * (1 - prior));
+const A = a + k, B = b + n - k;                  // posterior Beta(A, B)
+const postMean = A / (A + B);
+const credible = [betaQuantile(0.025, A, B), betaQuantile(0.975, A, B)]; // incomplete beta + bisection</code></pre>
+            </div>
+          </section>
+
+          <!-- ============================================================ conclusions -->
+          <section class="hw-card" aria-labelledby="conc-heading">
+            <h3 id="conc-heading">Conclusions</h3>
+            <ul>
+              <li>Almost sure convergence is about whole sample paths, convergence in probability about each fixed time, mean-square convergence about the average squared error, and convergence in distribution only about the laws. a.s. and $L^2$ each imply convergence in probability, which implies convergence in distribution; the counterexamples show that no other implication holds.</li>
+              <li>The LLN holds in all the strong modes (weak law in probability, strong law almost surely, $L^2$ law with MSE $\sigma^2/n$), and justifies consistency and the frequency interpretation of probability. The CLT holds only in distribution, and is what turns estimates into confidence intervals and tests.</li>
+              <li>The √n comes from the additivity of variance for independent (or uncorrelated) terms: the noise of a sum grows like $\sqrt n$ while the signal grows like $n$. $n^{1/2}$ is the only scaling with a non-degenerate limit. Under positive dependence the rate survives with an inflated constant, and ignoring it makes intervals far too narrow.</li>
+              <li>Bayes' theorem combines prior and likelihood into the posterior, and repeated application gives coherent sequential learning. The base-rate example shows that the prior can dominate a seemingly accurate test; the Beta–Binomial example shows how the prior's weight decides how much it influences the conclusion, and that with enough data all reasonable priors agree, with a posterior that shrinks at the same $1/\sqrt n$ rate.</li>
+            </ul>
+          </section>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-title">Statistics in Cybersecurity</p>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="../../index.html"><i class="fa-solid fa-house" aria-hidden="true"></i>Home</a>
+          <a href="../../homework.html"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Homework</a>
+          <a href="../../about.html"><i class="fa-solid fa-user" aria-hidden="true"></i>About</a>
+        </nav>
+        <div class="footer-contact">
+          <a href="mailto:desanctis.2046739@studenti.uniroma1.it"><i class="fa-regular fa-envelope" aria-hidden="true"></i>desanctis.2046739@studenti.uniroma1.it</a>
+          <p><i class="fa-solid fa-id-card" aria-hidden="true"></i>Matricola 2046739</p>
+        </div>
+        <p class="footer-copyright">© <span data-current-year></span> Giada De Sanctis</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

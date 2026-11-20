@@ -1,5 +1,15 @@
 window.homeworkData = [
   {
+    number: '08',
+    label: 'Homework 7',
+    title: 'Modes of Convergence, the √n Rate and Bayesian Updating of Security Beliefs',
+    date: '2026-11-20',
+    file: './homework/hw7/index.html',
+    tags: ['Convergence', 'Bayesian inference', 'Statistics'],
+    description: "Almost sure convergence, convergence in probability, in mean square and in distribution, with their implications and the classical counterexamples simulated on sample paths. The weak, strong and L² laws of large numbers are checked on the same paths, the CLT is shown to hold only in distribution and only at the √n scale, which comes from the additivity of variance under independence and degrades under correlated, bursty data. Bayes' theorem combines prior and likelihood into the posterior on an IDS base-rate problem and a Beta-Binomial phishing click-rate model, with sequential updating and the influence of the prior on the conclusions.",
+    status: 'Submitted'
+  },
+  {
     number: '07',
     label: 'Homework 6',
     title: 'Statistical Independence: Contingency Tables and the Chi-Square Test on Security Data',
