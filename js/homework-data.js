@@ -1,5 +1,15 @@
 window.homeworkData = [
   {
+    number: '09',
+    label: 'Homework 8',
+    title: 'Correlation and Regression: the Two Least-Squares Lines and the Meaning of r',
+    date: '2026-12-02',
+    file: './homework/hw8/index.html',
+    tags: ['Correlation', 'Regression', 'Statistics'],
+    description: "Covariance and Pearson's correlation, and the least-squares problem solved for a and b with the normal equations and a direct proof that the solution is the minimum. Both regression lines are computed for simulated security datasets or for any pasted dataset of two variables, and r is proved and verified numerically to be the geometric mean of the two regression coefficients, with their common sign. Independence is proved to imply uncorrelation, and a counterexample shows that the converse is false.",
+    status: 'Submitted'
+  },
+  {
     number: '08',
     label: 'Homework 7',
     title: 'Modes of Convergence, the √n Rate and Bayesian Updating of Security Beliefs',

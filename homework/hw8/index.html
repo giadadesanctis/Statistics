@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Homework 8: covariance and correlation, the least-squares problem solved for a and b, the two regression lines of any dataset, r as the signed geometric mean of the regression coefficients, and the proof that independence implies uncorrelation.">
+  <meta name="theme-color" content="#fbfcfa">
+  <title>Statistics in Cybersecurity</title>
+  <link rel="icon" type="image/png" href="../../images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <style>
+    .data-table .is-total { background: var(--color-subtle); font-weight: 600; }
+    .data-table td { font-variant-numeric: tabular-nums; }
+    .stat-value { overflow-wrap: anywhere; }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <script defer src="../../js/homework-data.js"></script>
+  <script defer src="../../js/render.js"></script>
+  <script defer src="../../js/main.js"></script>
+  <script defer src="./correlation.js"></script>
+  <script defer src="./hw8.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../../index.html" aria-label="Statistics in Cybersecurity home">
+          <i class="fa-solid fa-book-open brand-icon" aria-hidden="true"></i>
+          <span>Giada De Sanctis 2046739</span>
+        </a>
+        <div class="header-actions">
+          <nav class="site-nav" id="primary-navigation" data-site-nav aria-label="Primary navigation">
+            <ul class="nav-links">
+              <li><a class="nav-link" data-nav-section="home" href="../../index.html"><i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>Home</a></li>
+              <li><a class="nav-link" data-nav-section="homework" href="../../homework.html"><i class="fa-solid fa-book-open nav-icon" aria-hidden="true"></i>Homework</a></li>
+              <li><a class="nav-link" data-nav-section="about" href="../../about.html"><i class="fa-solid fa-user nav-icon" aria-hidden="true"></i>About</a></li>
+            </ul>
+          </nav>
+          <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false">
+            <span aria-hidden="true">☰</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <article class="post-content container reading-width reading-width--roomy" data-render-math>
+        <header class="post-header">
+          <p class="eyebrow">Homework 8 · Correlation and regression</p>
+          <h1>Homework 8</h1>
+          <h2>Correlation and Regression: the Two Least-Squares Lines and the Meaning of r</h2>
+          <p class="homework-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><time datetime="2026-12-02">02/12/2026</time></p>
+        </header>
+
+        <section class="exercise" aria-labelledby="ex1-heading">
+          <p class="eyebrow">Exercise 1</p>
+          <h2 id="ex1-heading">Correlation and Regression</h2>
+
+          <!-- ============================================================ correlation -->
+          <section class="hw-card" aria-labelledby="corr-heading">
+            <h3 id="corr-heading">From covariance to correlation</h3>
+            <p>Take $n$ observations $(x_i, y_i)$ of two numerical variables, with means $\bar x$, $\bar y$. Correlation measures how much the two variables move <strong>together along a straight line</strong>. The starting point is the sum of the products of the deviations from the means, next to the two sums of squares:</p>
+            <div class="formula-block">$$S_{xy} = \sum_{i=1}^n (x_i - \bar x)(y_i - \bar y), \qquad S_{xx} = \sum_{i=1}^n (x_i - \bar x)^2, \qquad S_{yy} = \sum_{i=1}^n (y_i - \bar y)^2$$</div>
+            <p>The <strong>covariance</strong> is $s_{xy} = S_{xy}/n$, and the variances are $s_x^2 = S_{xx}/n$ and $s_y^2 = S_{yy}/n$. A product is positive when $x_i$ and $y_i$ are on the same side of their means and negative otherwise, so the sign of $s_{xy}$ gives the direction of the relationship. Its size, however, depends on the units: measuring a payload in kilobytes instead of bytes divides the covariance by 1000 without changing the relationship.</p>
+            <p>Dividing by the standard deviations removes the units and gives <strong>Pearson's correlation coefficient</strong>, which is also the average product of the standardized values:</p>
+            <div class="formula-block">$$\boxed{r = \frac{s_{xy}}{s_x s_y} = \frac{S_{xy}}{\sqrt{S_{xx} S_{yy}}}} = \frac1n \sum_{i=1}^n \left(\frac{x_i - \bar x}{s_x}\right)\left(\frac{y_i - \bar y}{s_y}\right)$$</div>
+            <p>For random variables the same definition reads $\rho = \operatorname{Cov}(X, Y)/(\sigma_X \sigma_Y)$, with $\operatorname{Cov}(X, Y) = E[(X - \mu_X)(Y - \mu_Y)] = E[XY] - E[X]E[Y]$. Both variances must be positive, otherwise $r$ and $\rho$ are not defined. The main properties are:</p>
+            <ul>
+              <li><strong>Symmetry</strong>: $r(x, y) = r(y, x)$. Correlation has no direction.</li>
+              <li><strong>Invariance</strong>: a change of origin and scale $x \mapsto c + dx$ leaves $r$ unchanged if $d &gt; 0$ and only flips its sign if $d &lt; 0$.</li>
+              <li><strong>Range</strong>: $-1 \le r \le 1$, with $|r| = 1$ exactly when all the points lie on a line. This is proved below as a by-product of regression.</li>
+              <li><strong>Only linear</strong>: $r = 0$ means that there is no <em>linear</em> relationship. The variables are then called <strong>uncorrelated</strong>, and they can still be strongly dependent.</li>
+            </ul>
+            <p>The factor $1/n$ can be replaced by $1/(n-1)$ everywhere: it cancels in $r$ and in all the regression coefficients.</p>
+          </section>
+
+          <!-- ============================================================ least squares -->
+          <section class="hw-card" aria-labelledby="ls-heading">
+            <h3 id="ls-heading">The regression problem: finding a and b</h3>
+            <p>Regression asks a different question: which line $\hat y = a + bx$ best <strong>predicts</strong> $y$ from $x$? The error on observation $i$ is the vertical distance $y_i - a - bx_i$, and the least-squares criterion chooses $a$ and $b$ to minimize</p>
+            <div class="formula-block">$$S(a, b) = \sum_{i=1}^n (y_i - a - b x_i)^2$$</div>
+            <p>$S$ is a quadratic function of two variables, so we look for the point where both partial derivatives vanish:</p>
+            <div class="formula-block">$$\frac{\partial S}{\partial a} = -2\sum_i (y_i - a - b x_i) = 0, \qquad \frac{\partial S}{\partial b} = -2\sum_i x_i\,(y_i - a - b x_i) = 0$$</div>
+            <p>These are the <strong>normal equations</strong>:</p>
+            <div class="formula-block">$$\begin{cases} \sum y_i = n a + b \sum x_i \\[4pt] \sum x_i y_i = a \sum x_i + b \sum x_i^2 \end{cases}$$</div>
+            <p>Dividing the first by $n$ gives $a = \bar y - b\bar x$: <strong>the line passes through the centre of mass $(\bar x, \bar y)$</strong>. Substituting into the second,</p>
+            <div class="formula-block">$$\sum x_i y_i - n\bar x \bar y = b\left(\sum x_i^2 - n\bar x^2\right) \iff S_{xy} = b\, S_{xx}$$</div>
+            <p>because $\sum x_i y_i - n \bar x \bar y = S_{xy}$ and $\sum x_i^2 - n\bar x^2 = S_{xx}$. If the $x_i$ are not all equal, $S_{xx} &gt; 0$ and the solution is unique:</p>
+            <div class="formula-block">$$\boxed{b = \frac{S_{xy}}{S_{xx}} = \frac{s_{xy}}{s_x^2}, \qquad a = \bar y - b\,\bar x}$$</div>
+            <h4>It is really the minimum</h4>
+            <p>The derivatives only show that $(a, b)$ is a stationary point. A direct argument shows that it is the global minimum. For any other line $y = \alpha + \beta x$, let $h = \alpha + \beta\bar x$ be its height at $\bar x$. Then $y_i - \alpha - \beta x_i = (y_i - \bar y) - \beta(x_i - \bar x) - (h - \bar y)$, and since deviations from the mean add up to zero,</p>
+            <div class="formula-block">$$S(\alpha, \beta) = n(h - \bar y)^2 + S_{yy} - 2\beta S_{xy} + \beta^2 S_{xx}$$</div>
+            <p>Completing the square in $\beta$:</p>
+            <div class="formula-block">$$S(\alpha, \beta) = \underbrace{S_{yy} - \frac{S_{xy}^2}{S_{xx}}}_{S_{\min}} + n(h - \bar y)^2 + S_{xx}(\beta - b)^2$$</div>
+            <p>The last two terms are never negative, and they are both zero only when $\beta = b$ and $h = \bar y$, which is the line found above. $\blacksquare$</p>
+          </section>
+
+          <!-- ============================================================ relation -->
+          <section class="hw-card" aria-labelledby="rel-heading">
+            <h3 id="rel-heading">How correlation and regression are related</h3>
+            <p>Writing $s_{xy} = r\,s_x s_y$ in the formula of the slope gives the link between the two:</p>
+            <div class="formula-block">$$b = r\,\frac{s_y}{s_x} \qquad\text{and therefore}\qquad \frac{\hat y - \bar y}{s_y} = r\,\frac{x - \bar x}{s_x}$$</div>
+            <ul>
+              <li><strong>$r$ is the slope of the regression line between standardized variables.</strong> The slope $b$ is the same quantity in the original units: how many units of $y$ correspond to one unit of $x$. The two always have the same sign, and $b = 0$ exactly when $r = 0$.</li>
+              <li><strong>Regression towards the mean.</strong> An $x$ that is one standard deviation above its mean predicts a $y$ only $r$ standard deviations above its own. Since $|r| \le 1$, predictions are pulled towards the mean. This is what Galton observed in the heights of parents and children, and it gave regression its name.</li>
+              <li><strong>$r^2$ is the explained share of the variance.</strong> The minimum found above is $S_{\min} = S_{yy} - S_{xy}^2/S_{xx} = S_{yy}(1 - r^2)$, so $$R^2 = 1 - \frac{S_{\min}}{S_{yy}} = r^2$$</li>
+              <li><strong>$|r| \le 1$.</strong> $S_{\min}$ is a sum of squares, so $S_{yy}(1 - r^2) \ge 0$, that is $r^2 \le 1$. Equality means $S_{\min} = 0$: every error is zero and the points are exactly on the line. $\blacksquare$</li>
+            </ul>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th scope="col"></th><th scope="col">Correlation $r$</th><th scope="col">Regression $a, b$</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Question</th><td>how strong is the linear relationship?</td><td>which $y$ do we expect for a given $x$?</td></tr>
+                  <tr><th scope="row">Role of the variables</th><td>symmetric</td><td>$x$ predicts $y$: swapping them gives another line</td></tr>
+                  <tr><th scope="row">Units</th><td>none, between $-1$ and $1$</td><td>$b$ in units of $y$ per unit of $x$, any size</td></tr>
+                  <tr><th scope="row">Steep slope</th><td>says nothing about $r$</td><td>large effect, even if the points are scattered</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ============================================================ two lines -->
+          <section class="hw-card" aria-labelledby="two-heading">
+            <h3 id="two-heading">Two regression lines, and r as their geometric mean</h3>
+            <p>If instead we want to predict $x$ from $y$, the errors to minimize are the <strong>horizontal</strong> ones, $\sum (x_i - a' - b'y_i)^2$. This is the same problem with the roles exchanged, so no new calculation is needed:</p>
+            <div class="formula-block">$$\hat x = a' + b'y, \qquad b' = \frac{S_{xy}}{S_{yy}} = r\,\frac{s_x}{s_y}, \qquad a' = \bar x - b'\,\bar y$$</div>
+            <p>This is <strong>not</strong> the first line solved for $x$. In the usual plane with $y$ on the vertical axis, the second line has slope $1/b'$, and $|1/b'| \ge |b|$: it is the steeper of the two. Both pass through $(\bar x, \bar y)$, and they coincide only when $|r| = 1$. When $r = 0$ the first is horizontal and the second vertical. The gap between them is a picture of how far the correlation is from perfect.</p>
+            <h4>Theorem</h4>
+            <p>If $S_{xx} &gt; 0$ and $S_{yy} &gt; 0$, the correlation coefficient is the geometric mean of the two regression coefficients, taken with their common sign:</p>
+            <div class="formula-block">$$\boxed{r = \operatorname{sign}(b)\,\sqrt{b\,b'}}$$</div>
+            <p><strong>Proof.</strong> Multiply the two slopes:</p>
+            <div class="formula-block">$$b\,b' = \frac{S_{xy}}{S_{xx}} \cdot \frac{S_{xy}}{S_{yy}} = \left(\frac{S_{xy}}{\sqrt{S_{xx}S_{yy}}}\right)^2 = r^2$$</div>
+            <p>The product is never negative, because $b$, $b'$ and $r$ all have the sign of $S_{xy}$. Taking the square root gives $\sqrt{b\,b'} = |r|$, and restoring the common sign gives $r$. $\blacksquare$</p>
+            <aside class="callout callout--info">
+              <strong>The sign matters</strong>
+              <p>A square root is never negative, so the statement "$r$ is the geometric mean of $b$ and $b'$" is literally true only when the relationship is increasing. For a decreasing one both slopes are negative and $r = -\sqrt{b\,b'}$.</p>
+            </aside>
+            <p>Two consequences are useful as checks. Since $b\,b' = r^2 \le 1$, <strong>the two slopes cannot both be larger than 1 in absolute value</strong>. And since the arithmetic mean is at least the geometric mean, $\frac{|b| + |b'|}{2} \ge |r|$.</p>
+          </section>
+
+          <!-- ============================================================ worked example -->
+          <section class="hw-card" aria-labelledby="hand-heading">
+            <h3 id="hand-heading">A worked example by hand</h3>
+            <p>Five hosts, with $x$ the number of exposed services and $y$ the number of vulnerabilities found. The means are $\bar x = 15/5 = 3$ and $\bar y = 20/5 = 4$.</p>
+            <div class="table-scroll">
+              <table class="data-table data-table--compact">
+                <thead><tr><th scope="col">Host</th><th scope="col">$x$</th><th scope="col">$y$</th><th scope="col">$x - \bar x$</th><th scope="col">$y - \bar y$</th><th scope="col">$(x - \bar x)^2$</th><th scope="col">$(y - \bar y)^2$</th><th scope="col">$(x - \bar x)(y - \bar y)$</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">1</th><td>1</td><td>2</td><td>−2</td><td>−2</td><td>4</td><td>4</td><td>4</td></tr>
+                  <tr><th scope="row">2</th><td>2</td><td>4</td><td>−1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+                  <tr><th scope="row">3</th><td>3</td><td>5</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+                  <tr><th scope="row">4</th><td>4</td><td>4</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+                  <tr><th scope="row">5</th><td>5</td><td>5</td><td>2</td><td>1</td><td>4</td><td>1</td><td>2</td></tr>
+                  <tr><th scope="row" class="is-total">Sum</th><td class="is-total">15</td><td class="is-total">20</td><td class="is-total">0</td><td class="is-total">0</td><td class="is-total">$S_{xx} = 10$</td><td class="is-total">$S_{yy} = 6$</td><td class="is-total">$S_{xy} = 6$</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul>
+              <li><strong>$y$ on $x$</strong>: $b = 6/10 = 0.6$ and $a = 4 - 0.6 \cdot 3 = 2.2$, so $\hat y = 2.2 + 0.6\,x$.</li>
+              <li><strong>$x$ on $y$</strong>: $b' = 6/6 = 1$ and $a' = 3 - 1 \cdot 4 = -1$, so $\hat x = -1 + y$.</li>
+              <li><strong>Correlation</strong>: $r = 6/\sqrt{10 \cdot 6} = 0.7746$.</li>
+              <li><strong>Check</strong>: $\sqrt{b\,b'} = \sqrt{0.6 \cdot 1} = 0.7746 = r$, and $r^2 = 0.6$ of the variance is explained.</li>
+            </ul>
+          </section>
+
+          <!-- ============================================================ any dataset -->
+          <section class="hw-card" aria-labelledby="data-heading">
+            <h3 id="data-heading">Both regression lines of any dataset</h3>
+            <p>Choose one of the datasets, or paste <strong>any</strong> dataset of two numerical variables: two columns separated by a comma, semicolon, tab or spaces, with an optional header line. Everything is computed in the browser (<a href="./correlation.js">correlation.js</a>). The security datasets are simulated from the stated model with a fixed seed, so the true relationship is known.</p>
+            <form class="lab-controls" data-data-form>
+              <label class="lab-grow">Dataset <select name="dataset" autocomplete="off">
+                <option value="firewall" selected>Firewall: connections × CPU load</option>
+                <option value="training">Phishing: training hours × click rate</option>
+                <option value="patching">Hosts: patch delay × risk score</option>
+                <option value="ports">Control: source port × payload</option>
+                <option value="hours">Logins: hour of the day × failure rate</option>
+                <option value="hand">Worked example: five hosts</option>
+                <option value="custom">My own data (box below)</option>
+              </select></label>
+              <label>Errors shown <select name="errors" autocomplete="off">
+                <option value="none" selected>None</option>
+                <option value="vertical">Vertical (y on x)</option>
+                <option value="horizontal">Horizontal (x on y)</option>
+              </select></label>
+              <label class="lab-grow" style="flex-basis:100%">Custom data: two columns X, Y, one observation per line
+                <textarea name="csv" rows="6" spellcheck="false">failed logins,alerts
+3,1
+8,2
+12,2
+15,4
+21,3
+26,6
+30,5
+38,8
+41,7
+55,11</textarea></label>
+              <button class="lab-button" type="submit"><i class="fa-solid fa-chart-line" aria-hidden="true"></i>Compute the lines of my data</button>
+            </form>
+            <p class="pipe-error" role="alert" data-data-error hidden></p>
+            <aside class="callout callout--info" data-model></aside>
+            <div data-moments></div>
+            <div class="stat-row" data-line-tiles></div>
+            <h4>The two lines</h4>
+            <div data-lines></div>
+            <figure class="chart chart--full"><figcaption><strong>The data with both regression lines</strong>The lines cross at the centre of mass; show the errors to see what each line minimizes</figcaption><div data-chart="scatter"></div></figure>
+            <p data-comment></p>
+            <h4>Verification on this dataset</h4>
+            <p>The two sides are computed by separate code: the slopes from the sums of squares and products, $r$ from the standardized values. The slopes never enter the calculation of $r$.</p>
+            <div class="stat-row" data-check-tiles></div>
+          </section>
+
+          <!-- ============================================================ verification -->
+          <section class="hw-card" aria-labelledby="ver-heading">
+            <h3 id="ver-heading">Verification on many datasets</h3>
+            <div data-overview></div>
+            <p>The identity holds in every row, with differences of the order of the rounding error of double-precision numbers (about $10^{-16}$). It does not depend on the relationship being linear, strong or even real: it also holds for the control and for the U-shaped login data, where $r$ is close to zero. The phishing dataset has two negative slopes and needs the minus sign.</p>
+            <p>The same check on 1,000 random datasets, with different sizes, slopes, distributions and units of measurement:</p>
+            <div class="lab-controls"><button class="lab-button lab-button--secondary" type="button" data-stress-run><i class="fa-solid fa-rotate" aria-hidden="true"></i>Try 1,000 new datasets</button></div>
+            <div class="stat-row" data-stress-tiles></div>
+            <p>The simulation illustrates the theorem and tests the code. What guarantees the result for all datasets is the proof.</p>
+          </section>
+
+          <!-- ============================================================ independence proof -->
+          <section class="hw-card" aria-labelledby="ind-heading">
+            <h3 id="ind-heading">Independence implies uncorrelation</h3>
+            <h4>Theorem</h4>
+            <p>Let $X$ and $Y$ be independent random variables with finite means. Then</p>
+            <div class="formula-block">$$E[XY] = E[X]\,E[Y] \qquad\text{and therefore}\qquad \boxed{\operatorname{Cov}(X, Y) = 0}$$</div>
+            <p>If the variances are also finite and positive, $\rho(X, Y) = 0$.</p>
+            <h4>Proof, discrete case</h4>
+            <p>Independence means that the joint probabilities are products of the marginal ones, $P(X = x, Y = y) = P(X = x)\,P(Y = y)$ for every $x, y$. Then</p>
+            <div class="formula-block">$$\begin{aligned} E[XY] &amp;= \sum_x \sum_y x\,y\;P(X = x, Y = y) \\ &amp;= \sum_x \sum_y x\,y\;P(X = x)\,P(Y = y) \\ &amp;= \left(\sum_x x\,P(X = x)\right)\left(\sum_y y\,P(Y = y)\right) = E[X]\,E[Y] \end{aligned}$$</div>
+            <p>Independence is used in the second line. The sum can be split into a product in the third because it converges absolutely: the same steps with $|x|$ and $|y|$ give $E|XY| = E|X|\,E|Y| &lt; \infty$.</p>
+            <h4>Proof, continuous case</h4>
+            <p>The joint density factorizes, $f(x, y) = f_X(x)\,f_Y(y)$, and by Fubini's theorem</p>
+            <div class="formula-block">$$E[XY] = \iint x\,y\,f_X(x)\,f_Y(y)\,dx\,dy = \int x\,f_X(x)\,dx \int y\,f_Y(y)\,dy = E[X]\,E[Y]$$</div>
+            <p>In general, independence says that the joint law is the product measure $P_X \otimes P_Y$, and the same theorem applies to $\iint x\,y\,dP_X(x)\,dP_Y(y)$.</p>
+            <h4>Conclusion</h4>
+            <p>In all cases</p>
+            <div class="formula-block">$$\operatorname{Cov}(X, Y) = E[XY] - E[X]\,E[Y] = 0, \qquad \rho(X, Y) = \frac{\operatorname{Cov}(X, Y)}{\sigma_X\,\sigma_Y} = 0 \qquad \blacksquare$$</div>
+            <p>In terms of regression, independence makes both theoretical slopes zero: the lines are $y = \mu_Y$ and $x = \mu_X$, so knowing one variable does not help to predict the other.</p>
+            <h4>The same result in a contingency table</h4>
+            <p>The argument also works for observed frequencies. If a table is perfectly independent in the sense of <a href="../hw6/index.html">Homework 6</a>, $f_{ij} = f_{i\cdot}\,f_{\cdot j}$ in every cell, then</p>
+            <div class="formula-block">$$s_{xy} = \sum_{i,j} (x_i - \bar x)(y_j - \bar y)\,f_{i\cdot}\,f_{\cdot j} = \underbrace{\sum_i (x_i - \bar x) f_{i\cdot}}_{0}\;\underbrace{\sum_j (y_j - \bar y) f_{\cdot j}}_{0} = 0$$</div>
+          </section>
+
+          <!-- ============================================================ converse -->
+          <section class="hw-card" aria-labelledby="conv-heading">
+            <h3 id="conv-heading">The converse is false</h3>
+            <p>Uncorrelated variables need not be independent. Let $X$ take the values $-1, 0, 1$ with probability $1/3$ each, and let $Y = X^2$. Then</p>
+            <div class="formula-block">$$E[X] = 0, \quad E[XY] = E[X^3] = \frac{-1 + 0 + 1}{3} = 0 \quad\Longrightarrow\quad \operatorname{Cov}(X, Y) = 0 - 0 \cdot \tfrac23 = 0$$</div>
+            <p>but $Y$ is completely determined by $X$: for example $P(X = 0, Y = 0) = \frac13$, while $P(X = 0)\,P(Y = 0) = \frac13 \cdot \frac13 = \frac19$. Covariance is a single number, the average of one product, and positive and negative contributions can cancel. Independence is a condition on the whole joint distribution.</p>
+            <p>The same happens in the simulation below, with 1,000 points for each pair. The regression line is almost flat in both plots, but only the first pair is independent.</p>
+            <div class="chart-grid" data-joints></div>
+            <p>The sample $r$ is not exactly zero even for independent variables: the theorem is about the theoretical $\rho$, and $r$ fluctuates around it with a standard deviation of about $1/\sqrt n$.</p>
+            <p>There are two important cases where uncorrelated does imply independent:</p>
+            <ul>
+              <li><strong>Jointly normal variables</strong>: with $\rho = 0$ the bivariate normal density factorizes. Normal marginals alone are not enough: if $X \sim N(0, 1)$ and $Y = \pm X$ with the sign given by a fair coin, both are $N(0, 1)$ and uncorrelated, but $|Y| = |X|$.</li>
+              <li><strong>Two binary variables</strong>: for indicators of events $A$ and $B$, $\operatorname{Cov} = P(A \cap B) - P(A)P(B)$, which is zero exactly when the events are independent.</li>
+            </ul>
+          </section>
+
+          <!-- ============================================================ cautions -->
+          <section class="hw-card" aria-labelledby="caution-heading">
+            <h3 id="caution-heading">What r does not tell</h3>
+            <ul>
+              <li><strong>Look at the plot first.</strong> $r$ and the line summarize the data well only when the relationship is roughly linear.</li>
+              <li><strong>Outliers.</strong> Errors are squared, so one extreme point can create a correlation or distort the slope.</li>
+              <li><strong>Correlation is not causation.</strong> $r$ is symmetric, and a third variable can produce it, like the environment in the antivirus example of Homework 6. The regression line of $y$ on $x$ describes the average $y$ among observations with a given $x$, not what would happen if we changed $x$.</li>
+            </ul>
+          </section>
+
+          <!-- ============================================================ code -->
+          <section class="hw-card" aria-labelledby="code-heading">
+            <h3 id="code-heading">The code</h3>
+            <p>The sums are accumulated in one pass with Welford's recurrences of <a href="../hw4/index.html">Homework 4</a>, extended to the product of the deviations. This avoids the subtraction of large numbers in $\sum x_i y_i - n\bar x\bar y$, which loses digits for values such as port numbers.</p>
+            <div class="code-block">
+              <pre><code class="language-javascript">// 1. Means, sums of squares and sum of products in one pass.
+let n = 0, mx = 0, my = 0, sxx = 0, syy = 0, sxy = 0;
+for (let i = 0; i &lt; xs.length; i += 1) {
+  n += 1;
+  const dx = xs[i] - mx;          // deviations from the old means
+  const dy = ys[i] - my;
+  mx += dx / n;
+  my += dy / n;
+  sxx += dx * (xs[i] - mx);       // old deviation times new deviation
+  syy += dy * (ys[i] - my);
+  sxy += dx * (ys[i] - my);
+}
+
+// 2. The two regression lines.
+const b  = sxy / sxx, a  = my - b * mx;      // y = a + b x
+const b1 = sxy / syy, a1 = mx - b1 * my;     // x = a' + b' y
+
+// 3. r from its definition, without using the slopes.
+const r = pearson(xs, ys);                   // mean product of the z-scores
+
+// 4. The check: r against the signed geometric mean of the slopes.
+const g = Math.sign(b) * Math.sqrt(b * b1);
+console.log(Math.abs(r - g));                // about 1e-16</code></pre>
+            </div>
+          </section>
+
+          <!-- ============================================================ conclusions -->
+          <section class="hw-card" aria-labelledby="conc-heading">
+            <h3 id="conc-heading">Conclusions</h3>
+            <ul>
+              <li>Correlation measures the strength and direction of a linear relationship, without units and symmetrically. Regression gives the line that best predicts one variable from the other.</li>
+              <li>The least-squares problem has the unique solution $b = S_{xy}/S_{xx}$, $a = \bar y - b\bar x$. The link with correlation is $b = r\,s_y/s_x$, and $r^2$ is the share of variance explained by the line.</li>
+              <li>Every dataset with non-constant variables has two regression lines, which cross at the centre of mass and coincide only when $|r| = 1$. The product of their slopes is $r^2$, so $r$ is their geometric mean with their common sign. The proof takes one line, and the numerical check agrees up to rounding error on every dataset tried.</li>
+              <li>Independence implies zero covariance, because the expectation of the product factorizes. The converse is false: $r$ only sees linear dependence, as the parabola shows.</li>
+            </ul>
+          </section>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-title">Statistics in Cybersecurity</p>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="../../index.html"><i class="fa-solid fa-house" aria-hidden="true"></i>Home</a>
+          <a href="../../homework.html"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Homework</a>
+          <a href="../../about.html"><i class="fa-solid fa-user" aria-hidden="true"></i>About</a>
+        </nav>
+        <div class="footer-contact">
+          <a href="mailto:desanctis.2046739@studenti.uniroma1.it"><i class="fa-regular fa-envelope" aria-hidden="true"></i>desanctis.2046739@studenti.uniroma1.it</a>
+          <p><i class="fa-solid fa-id-card" aria-hidden="true"></i>Matricola 2046739</p>
+        </div>
+        <p class="footer-copyright">© <span data-current-year></span> Giada De Sanctis</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
