@@ -1,5 +1,15 @@
 window.homeworkData = [
   {
+    number: '10',
+    label: 'Homework 9',
+    title: 'Poisson Arrivals, the Cauchy–Schwarz Inequality and R² of a Parabola',
+    date: '2026-12-05',
+    file: './homework/hw9/index.html',
+    tags: ['Poisson process', 'Inequalities', 'Regression'],
+    description: "A Poisson process simulated from its definition, as independent Bernoulli trials in short time slots, whose interarrival and arrival times are compared with the exponential and Erlang distributions, with proofs of both results. Proofs of the Cauchy-Schwarz inequality, which bounds the correlation coefficient, and of its generalization, Hölder's inequality. Regression with a parabola instead of a line on simulated security data or any pasted dataset, with a discussion of R², and the proof that it equals the squared Pearson correlation exactly when the fitted quadratic coefficient is zero.",
+    status: 'Submitted'
+  },
+  {
     number: '09',
     label: 'Homework 8',
     title: 'Correlation and Regression: the Two Least-Squares Lines and the Meaning of r',

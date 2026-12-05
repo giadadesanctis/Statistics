@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Homework 9: a Poisson process simulated from its definition with the empirical and theoretical distributions of arrival and interarrival times, proofs of the Cauchy-Schwarz and Hölder inequalities, and regression with a parabola with a discussion of R² and its relation to the squared Pearson correlation.">
+  <meta name="theme-color" content="#fbfcfa">
+  <title>Statistics in Cybersecurity</title>
+  <link rel="icon" type="image/png" href="../../images/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.11.1/styles/github-dark.min.css">
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/layout.css">
+  <link rel="stylesheet" href="../../css/components.css">
+  <style>
+    .data-table .is-total { background: var(--color-subtle); font-weight: 600; }
+    .data-table td { font-variant-numeric: tabular-nums; }
+    .stat-value { overflow-wrap: anywhere; }
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+  <script defer src="../../js/homework-data.js"></script>
+  <script defer src="../../js/render.js"></script>
+  <script defer src="../../js/main.js"></script>
+  <script defer src="./poisson.js"></script>
+  <script defer src="./parabola.js"></script>
+  <script defer src="./hw9.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="../../index.html" aria-label="Statistics in Cybersecurity home">
+          <i class="fa-solid fa-book-open brand-icon" aria-hidden="true"></i>
+          <span>Giada De Sanctis 2046739</span>
+        </a>
+        <div class="header-actions">
+          <nav class="site-nav" id="primary-navigation" data-site-nav aria-label="Primary navigation">
+            <ul class="nav-links">
+              <li><a class="nav-link" data-nav-section="home" href="../../index.html"><i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>Home</a></li>
+              <li><a class="nav-link" data-nav-section="homework" href="../../homework.html"><i class="fa-solid fa-book-open nav-icon" aria-hidden="true"></i>Homework</a></li>
+              <li><a class="nav-link" data-nav-section="about" href="../../about.html"><i class="fa-solid fa-user nav-icon" aria-hidden="true"></i>About</a></li>
+            </ul>
+          </nav>
+          <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false">
+            <span aria-hidden="true">☰</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <article class="post-content container reading-width reading-width--roomy" data-render-math>
+        <header class="post-header">
+          <p class="eyebrow">Homework 9 · Poisson process, inequalities and nonlinear regression</p>
+          <h1>Homework 9</h1>
+          <h2>Poisson Arrivals, the Cauchy–Schwarz Inequality and R² of a Parabola</h2>
+          <p class="homework-date"><i class="fa-regular fa-calendar" aria-hidden="true"></i><time datetime="2026-12-05">05/12/2026</time></p>
+        </header>
+
+        <!-- ================================================================== EXERCISE 1.A -->
+        <section class="exercise" aria-labelledby="ex1a-heading">
+          <p class="eyebrow">Exercise 1.A</p>
+          <h2 id="ex1a-heading">The Poisson Process</h2>
+
+          <section class="hw-card" aria-labelledby="def-heading">
+            <h3 id="def-heading">Definition</h3>
+            <p>A <strong>Poisson process</strong> with rate $\lambda &gt; 0$ is a counting process $N(t)$, the number of events in $[0, t]$, such that</p>
+            <ol>
+              <li>$N(0) = 0$;</li>
+              <li>the numbers of events in disjoint intervals are independent (<strong>independent increments</strong>), and the law of $N(s + t) - N(s)$ depends only on $t$ (<strong>stationary increments</strong>);</li>
+              <li>in a short interval of length $h$: $P(N(h) = 1) = \lambda h + o(h)$ and $P(N(h) \ge 2) = o(h)$.</li>
+            </ol>
+            <p>It models events that arrive one at a time, at a constant average rate and without memory: connection requests to a server, login attempts, alerts from an IDS. The <strong>arrival times</strong> are $T_1 &lt; T_2 &lt; \dots$, the times of the events, and the <strong>interarrival times</strong> are the gaps $X_1 = T_1$, $X_k = T_k - T_{k-1}$, so that $T_n = X_1 + \dots + X_n$.</p>
+            <p>The results proved below are:</p>
+            <div class="formula-block">$$N(t) \sim \text{Poisson}(\lambda t), \qquad X_1, X_2, \dots \overset{\text{i.i.d.}}{\sim} \text{Exp}(\lambda), \qquad T_n \sim \text{Erlang}(n, \lambda) = \text{Gamma}(n, \lambda)$$</div>
+          </section>
+
+          <section class="hw-card" aria-labelledby="sim-heading">
+            <h3 id="sim-heading">Simulation</h3>
+            <p>The simulation follows the definition and <strong>never uses the exponential distribution</strong>. Time is cut into short slots of length $\Delta t$, and in each slot an event occurs with probability $p = \lambda\Delta t$, independently of the other slots. This satisfies conditions 1–3 up to terms of order $\Delta t$, and it becomes exact as $\Delta t \to 0$ (this limit is the proof of the first result below). Here $p = 0.002$, so the number of events in a fixed interval is Binomial$(t/\Delta t,\ p)$, very close to Poisson. Each run produces 2,000 independent paths and records their first 20 arrival times; the time unit is the minute.</p>
+            <form class="lab-controls" data-poisson-form>
+              <label>Rate λ (events per minute) <select name="lambda" autocomplete="off">
+                <option value="0.5">0.5</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+                <option value="5">5</option>
+              </select></label>
+              <button class="lab-button lab-button--secondary" type="button" data-poisson-run><i class="fa-solid fa-rotate" aria-hidden="true"></i>New simulation</button>
+            </form>
+            <figure class="chart chart--full"><figcaption><strong>Five sample paths of N(t)</strong>Each jump is one arrival; on average the paths follow the line λt</figcaption><div data-chart="paths"></div></figure>
+
+            <h4>Interarrival times</h4>
+            <div class="stat-row" data-inter-tiles></div>
+            <figure class="chart chart--full"><figcaption><strong>Empirical distribution of the interarrival times</strong>Histogram of the 40,000 gaps, with the density $\lambda e^{-\lambda t}$</figcaption><div data-chart="inter"></div></figure>
+
+            <h4>Arrival times</h4>
+            <form class="lab-controls" data-k-form>
+              <label>Arrival number k <select name="k" autocomplete="off">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+              </select></label>
+            </form>
+            <figure class="chart chart--full"><figcaption><strong>Empirical distribution of the arrival time $T_k$</strong>Histogram of the 2,000 simulated values, with the Erlang density</figcaption><div data-chart="arrival"></div></figure>
+            <p class="keygen-note" data-arrival-note></p>
+            <div data-arrival-table></div>
+            <p>The simulated means and variances agree with $k/\lambda$ and $k/\lambda^2$, and the Kolmogorov–Smirnov distances between the empirical and the theoretical CDFs stay below the 5% critical value $1.36/\sqrt{2000} \approx 0.030$ (values above it would be in bold). Changing $\lambda$ only changes the time scale. As $k$ grows the histogram of $T_k$ becomes symmetric and bell-shaped: $T_k$ is a sum of $k$ i.i.d. terms, so the CLT applies. The correlation between consecutive gaps is close to 0, and the memoryless property can be read in the last tile: having already waited $1/\lambda$ does not change the probability of waiting another $1/\lambda$.</p>
+          </section>
+
+          <section class="hw-card" aria-labelledby="proof-heading">
+            <h3 id="proof-heading">Proofs of the theoretical results</h3>
+            <h4>1. The number of events: $N(t) \sim \text{Poisson}(\lambda t)$</h4>
+            <p>Let $P_k(t) = P(N(t) = k)$. By independent and stationary increments, $P_0(t + h) = P_0(t)\,P_0(h) = P_0(t)(1 - \lambda h + o(h))$, so</p>
+            <div class="formula-block">$$P_0'(t) = -\lambda P_0(t), \quad P_0(0) = 1 \quad\Longrightarrow\quad P_0(t) = e^{-\lambda t}$$</div>
+            <p>For $k \ge 1$, $k$ events in $[0, t + h]$ means $k$ events in $[0, t]$ and none in the next $h$, or $k - 1$ and one (two or more have probability $o(h)$):</p>
+            <div class="formula-block">$$P_k'(t) = -\lambda P_k(t) + \lambda P_{k-1}(t) \quad\Longrightarrow\quad \frac{d}{dt}\left(e^{\lambda t}P_k(t)\right) = \lambda\, e^{\lambda t} P_{k-1}(t)$$</div>
+            <p>If $P_{k-1}(t) = e^{-\lambda t}(\lambda t)^{k-1}/(k-1)!$, integrating with $P_k(0) = 0$ gives $P_k(t) = e^{-\lambda t}(\lambda t)^k/k!$, and the result follows by induction. The same result is obtained from the simulation scheme: with $m = t/\Delta t$ slots, $P(N(t) = k) = \binom{m}{k}p^k(1-p)^{m-k}$ with $mp = \lambda t$, which tends to $e^{-\lambda t}(\lambda t)^k/k!$ as $m \to \infty$ (Poisson limit of the binomial).</p>
+
+            <h4>2. Interarrival times: i.i.d. $\text{Exp}(\lambda)$</h4>
+            <p>The first arrival comes after $t$ exactly when there is no event in $[0, t]$:</p>
+            <div class="formula-block">$$P(X_1 &gt; t) = P(N(t) = 0) = e^{-\lambda t} \quad\Longrightarrow\quad F_{X_1}(t) = 1 - e^{-\lambda t}, \quad f_{X_1}(t) = \lambda e^{-\lambda t}$$</div>
+            <p>For the next gap, condition on the past up to the $n$-th arrival. $X_{n+1} &gt; t$ means no event in $(T_n, T_n + t]$. By independent increments this interval does not depend on what happened before $T_n$, and by stationarity it behaves like $[0, t]$:</p>
+            <div class="formula-block">$$P(X_{n+1} &gt; t \mid X_1, \dots, X_n) = P(N(T_n + t) - N(T_n) = 0) = e^{-\lambda t}$$</div>
+            <p>(rigorously, this uses the strong Markov property, since $T_n$ is a random time). The conditional law does not depend on $X_1, \dots, X_n$, so $X_{n+1}$ is independent of them and $\text{Exp}(\lambda)$. Then $E[X] = 1/\lambda$, $\operatorname{Var}(X) = 1/\lambda^2$, and $X$ is memoryless: $P(X &gt; s + t \mid X &gt; s) = e^{-\lambda(s+t)}/e^{-\lambda s} = P(X &gt; t)$.</p>
+
+            <h4>3. Arrival times: $T_n \sim \text{Erlang}(n, \lambda)$</h4>
+            <p>The $n$-th arrival happens by time $t$ exactly when there are at least $n$ events in $[0, t]$:</p>
+            <div class="formula-block">$$F_{T_n}(t) = P(T_n \le t) = P(N(t) \ge n) = 1 - \sum_{j=0}^{n-1} e^{-\lambda t}\frac{(\lambda t)^j}{j!}$$</div>
+            <p>Differentiating, the sum telescopes:</p>
+            <div class="formula-block">$$f_{T_n}(t) = \sum_{j=0}^{n-1}\lambda e^{-\lambda t}\frac{(\lambda t)^j}{j!} - \sum_{j=1}^{n-1}\lambda e^{-\lambda t}\frac{(\lambda t)^{j-1}}{(j-1)!} = \boxed{\lambda e^{-\lambda t}\,\frac{(\lambda t)^{n-1}}{(n-1)!}}, \qquad t &gt; 0$$</div>
+            <p>This is the Gamma density with integer shape $n$ (Erlang). Since $T_n$ is a sum of $n$ independent $\text{Exp}(\lambda)$, $E[T_n] = n/\lambda$ and $\operatorname{Var}(T_n) = n/\lambda^2$. The same density follows by induction from the convolution $f_{T_{n+1}}(t) = \int_0^t f_{T_n}(s)\,\lambda e^{-\lambda(t-s)}\,ds$. $\blacksquare$</p>
+          </section>
+        </section>
+
+        <!-- ================================================================== EXERCISE 1.B -->
+        <section class="exercise" aria-labelledby="ex1b-heading">
+          <p class="eyebrow">Exercise 1.B</p>
+          <h2 id="ex1b-heading">The Cauchy–Schwarz and Hölder Inequalities</h2>
+
+          <section class="hw-card" aria-labelledby="cs-heading">
+            <h3 id="cs-heading">Cauchy–Schwarz</h3>
+            <p>For vectors $x, y \in \mathbb{R}^n$, with $x \cdot y = \sum_i x_i y_i$ and $\|x\| = \sqrt{x \cdot x}$:</p>
+            <div class="formula-block">$$\boxed{|x \cdot y| \le \|x\|\,\|y\|}$$</div>
+            <p>with equality if and only if $x$ and $y$ are linearly dependent.</p>
+            <p><strong>Proof.</strong> If $y = 0$ both sides are 0. Otherwise, for every real $t$, the squared length of $x - ty$ cannot be negative:</p>
+            <div class="formula-block">$$0 \le \|x - t y\|^2 = \|x\|^2 - 2t\,(x \cdot y) + t^2\|y\|^2$$</div>
+            <p>A quadratic polynomial in $t$ that is never negative has at most one real root, so its discriminant is not positive:</p>
+            <div class="formula-block">$$4(x \cdot y)^2 - 4\|x\|^2\|y\|^2 \le 0 \quad\Longleftrightarrow\quad |x \cdot y| \le \|x\|\,\|y\|$$</div>
+            <p>Equality means a zero discriminant, so a double root $t_0$ with $\|x - t_0 y\| = 0$, that is $x = t_0 y$. Conversely, if $x = t_0 y$ both sides equal $|t_0|\,\|y\|^2$. $\blacksquare$</p>
+            <p>The best choice is $t = (x \cdot y)/\|y\|^2$, the coefficient of the orthogonal projection of $x$ on $y$; with it the inequality reads $\|x\|^2 - (x\cdot y)^2/\|y\|^2 \ge 0$, Pythagoras' theorem for $x$ = projection + perpendicular part. This is the same computation as the least-squares line through the origin.</p>
+            <h4>Why it normalizes r</h4>
+            <p>Take the centred vectors $\tilde x = (x_1 - \bar x, \dots, x_n - \bar x)$ and $\tilde y = (y_1 - \bar y, \dots, y_n - \bar y)$. Then $S_{xy} = \tilde x \cdot \tilde y$, $S_{xx} = \|\tilde x\|^2$, $S_{yy} = \|\tilde y\|^2$, and</p>
+            <div class="formula-block">$$r = \frac{\tilde x \cdot \tilde y}{\|\tilde x\|\,\|\tilde y\|} = \cos\theta \qquad\Longrightarrow\qquad -1 \le r \le 1$$</div>
+            <p>$r$ is the cosine of the angle between the centred data vectors. $|r| = 1$ exactly when $\tilde y = t\,\tilde x$, i.e. when all points lie on a line, and the sign of $r$ is the sign of $t$, the slope. The same argument with $E[UV]$ as inner product gives $|\operatorname{Cov}(X, Y)| \le \sigma_X \sigma_Y$, hence $|\rho| \le 1$.</p>
+          </section>
+
+          <section class="hw-card" aria-labelledby="holder-heading">
+            <h3 id="holder-heading">Generalization: Hölder's inequality</h3>
+            <p>Let $p, q &gt; 1$ be <strong>conjugate exponents</strong>, $\frac1p + \frac1q = 1$, and $\|x\|_p = \left(\sum_i |x_i|^p\right)^{1/p}$. Then</p>
+            <div class="formula-block">$$\boxed{\sum_{i=1}^n |x_i y_i| \le \|x\|_p\,\|y\|_q}$$</div>
+            <p>With $p = q = 2$ this is Cauchy–Schwarz, since $|x \cdot y| \le \sum |x_i y_i|$.</p>
+            <p><strong>Step 1: Young's inequality.</strong> For $a, b \ge 0$, $ab \le \frac{a^p}{p} + \frac{b^q}{q}$. It is obvious if $a$ or $b$ is 0. Otherwise, since $\log$ is concave and $\frac1p + \frac1q = 1$,</p>
+            <div class="formula-block">$$\log\left(\frac1p a^p + \frac1q b^q\right) \ge \frac1p \log a^p + \frac1q \log b^q = \log a + \log b = \log(ab)$$</div>
+            <p>with equality if and only if $a^p = b^q$.</p>
+            <p><strong>Step 2: normalization.</strong> If $\|x\|_p = 0$ or $\|y\|_q = 0$ one of the vectors is zero and there is nothing to prove. Otherwise apply Young to $a_i = |x_i|/\|x\|_p$ and $b_i = |y_i|/\|y\|_q$ and add over $i$:</p>
+            <div class="formula-block">$$\frac{\sum_i |x_i y_i|}{\|x\|_p\,\|y\|_q} \le \frac1p\,\frac{\sum_i |x_i|^p}{\|x\|_p^p} + \frac1q\,\frac{\sum_i |y_i|^q}{\|y\|_q^q} = \frac1p + \frac1q = 1 \qquad\blacksquare$$</div>
+            <p>Equality holds when $|x_i|^p$ and $|y_i|^q$ are proportional. In probability the same proof gives $E|XY| \le (E|X|^p)^{1/p}(E|Y|^q)^{1/q}$, which shows for example that a finite $p$-th moment implies all the lower ones.</p>
+          </section>
+        </section>
+
+        <!-- ================================================================== EXERCISE 2 -->
+        <section class="exercise" aria-labelledby="ex2-heading">
+          <p class="eyebrow">Exercise 2</p>
+          <h2 id="ex2-heading">Regression with a Parabola and the Meaning of R²</h2>
+
+          <section class="hw-card" aria-labelledby="quad-heading">
+            <h3 id="quad-heading">The least-squares parabola</h3>
+            <p>Instead of a line we fit $\hat y = a + bx + cx^2$, minimizing</p>
+            <div class="formula-block">$$S(a, b, c) = \sum_{i=1}^n \left(y_i - a - b x_i - c x_i^2\right)^2$$</div>
+            <p>The model is still <strong>linear in the parameters</strong>, so the method of Homework 8 applies unchanged: $S$ is a quadratic function of $(a, b, c)$, and setting its three partial derivatives to zero gives the normal equations</p>
+            <div class="formula-block">$$\begin{cases} \sum y_i = a\,n + b \sum x_i + c \sum x_i^2 \\[3pt] \sum x_i y_i = a \sum x_i + b \sum x_i^2 + c \sum x_i^3 \\[3pt] \sum x_i^2 y_i = a \sum x_i^2 + b \sum x_i^3 + c \sum x_i^4 \end{cases}$$</div>
+            <p>In matrix form, with the design matrix $\mathbf X$ of rows $(1, x_i, x_i^2)$, they are $\mathbf X^\top \mathbf X\,\beta = \mathbf X^\top y$. The solution is unique when there are at least three distinct values of $x$; then $\mathbf X^\top \mathbf X$ is positive definite and the stationary point is the global minimum, exactly as for the line. The first equation says again that the residuals add up to zero; the others say that they are orthogonal to $x$ and to $x^2$. The code solves the system by Gaussian elimination after standardizing $x$, because the sums of $x_i^4$ become very large and badly conditioned in the original units.</p>
+            <h4>The worked example of Homework 8</h4>
+            <p>For $x = 1, \dots, 5$ and $y = 2, 4, 5, 4, 5$, use $u = x - 3$, for which $\sum u = \sum u^3 = 0$, $\sum u^2 = 10$, $\sum u^4 = 34$, and $\sum y = 20$, $\sum uy = 6$, $\sum u^2 y = 36$. The system splits into $20 = 5\alpha + 10\gamma$, $6 = 10\beta$, $36 = 10\alpha + 34\gamma$, so $\beta = 0.6$, $\gamma = -2/7$, $\alpha = 32/7$. Going back to $x$:</p>
+            <div class="formula-block">$$\hat y = 0.2 + 2.314\,x - 0.2857\,x^2, \qquad \text{SSE} = 1.257, \qquad R^2 = 1 - \frac{1.257}{6} = 0.790$$</div>
+            <p>against SSE $= 2.4$ and $R^2 = r^2 = 0.6$ for the line.</p>
+          </section>
+
+          <section class="hw-card" aria-labelledby="r2-heading">
+            <h3 id="r2-heading">The coefficient of determination</h3>
+            <p>For any least-squares fit $\hat y$ that contains a constant term,</p>
+            <div class="formula-block">$$\underbrace{\sum (y_i - \bar y)^2}_{\text{SST}} = \underbrace{\sum (\hat y_i - \bar y)^2}_{\text{SSR}} + \underbrace{\sum (y_i - \hat y_i)^2}_{\text{SSE}}, \qquad R^2 = \frac{\text{SSR}}{\text{SST}} = 1 - \frac{\text{SSE}}{\text{SST}}$$</div>
+            <p>The decomposition holds because the residual vector $e$ is orthogonal to every column of $\mathbf X$, hence to $\hat y - \bar y$, and Pythagoras applies. $R^2$ is the share of the variance of $y$ explained by the model, between 0 and 1.</p>
+            <h4>Differences from the linear case</h4>
+            <ul>
+              <li><strong>$R^2$ is no longer $r^2$.</strong> For the line, $R^2 = r_{xy}^2$ (Homework 8). For the parabola, $R^2$ depends on how well $y$ is described by $x$ <em>and</em> $x^2$, while $r_{xy}$ only measures the linear part. On the U-shaped login data $r^2 \approx 0$ while the parabola explains almost 90% of the variance.</li>
+              <li><strong>What $R^2$ is always the square of.</strong> For any least-squares fit with a constant, $R^2 = r(y, \hat y)^2$, the squared correlation between the data and the fitted values. Since $\sum e_i = 0$ and $e \perp \hat y$, $\operatorname{Cov}(y, \hat y) = \operatorname{Cov}(\hat y + e, \hat y) = \operatorname{Var}(\hat y)$, so $$r(y, \hat y)^2 = \frac{\operatorname{Var}(\hat y)^2}{\operatorname{Var}(y)\operatorname{Var}(\hat y)} = \frac{\text{SSR}}{\text{SST}} = R^2$$ For the line $\hat y$ is a linear function of $x$, so $r(y, \hat y)^2 = r(y, x)^2$; for the parabola it is not.</li>
+              <li><strong>It can only increase.</strong> Every line is a parabola with $c = 0$, so the minimum over parabolas cannot be larger: $R^2_{\text{parabola}} \ge r^2$. Adding terms always raises $R^2$, even useless ones, which is why the <strong>adjusted</strong> $R^2 = 1 - (1 - R^2)\frac{n-1}{n-3}$ is used to compare models with different numbers of parameters.</li>
+              <li><strong>It is no longer symmetric.</strong> $r^2$ is the same whether $y$ is regressed on $x$ or $x$ on $y$; a parabola of $y$ in $x$ and a parabola of $x$ in $y$ have different $R^2$.</li>
+            </ul>
+            <h4>When does $R^2_{\text{parabola}} = r^2$?</h4>
+            <p>Let $\tilde u$ be the part of $x^2$ that is not a linear function of $x$: the residuals of the regression of $x_i^2$ on $1, x_i$. The space of parabolas is the space of lines plus the direction $\tilde u$, orthogonal to it, so the fitted parabola is the fitted line plus $\hat c\,\tilde u$, and by Pythagoras</p>
+            <div class="formula-block">$$\text{SSE}_{\text{line}} = \text{SSE}_{\text{parabola}} + \hat c^2\,\|\tilde u\|^2 \qquad\Longrightarrow\qquad \boxed{R^2_{\text{parabola}} - r^2 = \frac{\hat c^2\,\|\tilde u\|^2}{\text{SST}}}$$</div>
+            <p>with $\hat c = \tilde u \cdot e_{\text{line}} / \|\tilde u\|^2$. With at least three distinct $x$ values $\tilde u \ne 0$, so the two coincide <strong>if and only if $\hat c = 0$</strong>: the best parabola is a line. Equivalently, the residuals of the line are uncorrelated with $x^2$ (with its non-linear part $\tilde u$). Some cases:</p>
+            <ul>
+              <li><strong>$y$ exactly linear in $x$</strong>: both are 1.</li>
+              <li><strong>Symmetry</strong>: if the $x$ values are symmetric around $\bar x$ and $y - \bar y$ is an odd function of $x - \bar x$ (for example $y = x^3$ on a symmetric grid), $\tilde u$ is even and the residuals are odd, their product sums to zero and $\hat c = 0$ exactly, even though the data are not on a line.</li>
+              <li><strong>With noise</strong> $\hat c$ is never exactly 0, so in practice $R^2_{\text{parabola}} &gt; r^2$. If the true relationship is linear, the gain is small and due to chance (of order $(1 - r^2)/n$), and the adjusted $R^2$ removes it.</li>
+              <li>With only two distinct $x$ values, $x^2$ is a linear function of $x$ on the data and the parabola is not determined.</li>
+            </ul>
+          </section>
+
+          <section class="hw-card" aria-labelledby="fit-heading">
+            <h3 id="fit-heading">Line and parabola on any dataset</h3>
+            <p>Choose a dataset or paste your own (two numerical columns, with an optional header). All computations are in <a href="./parabola.js">parabola.js</a>.</p>
+            <form class="lab-controls" data-data-form>
+              <label class="lab-grow">Dataset <select name="dataset" autocomplete="off">
+                <option value="hours" selected>Logins: hour of the day × failure rate (U-shaped)</option>
+                <option value="latency">Server: load × response time (convex)</option>
+                <option value="firewall">Firewall: connections × CPU load (linear)</option>
+                <option value="cubic">Symmetric S-curve: y = x³</option>
+                <option value="hand">Worked example: five hosts</option>
+                <option value="custom">My own data (box below)</option>
+              </select></label>
+              <label class="lab-grow" style="flex-basis:100%">Custom data: two columns X, Y, one observation per line
+                <textarea name="csv" rows="5" spellcheck="false">packet size,latency
+100,2.1
+300,2.4
+500,3.2
+700,4.5
+900,6.3
+1100,8.8
+1300,11.6
+1500,15.2</textarea></label>
+              <button class="lab-button" type="submit"><i class="fa-solid fa-chart-line" aria-hidden="true"></i>Fit my data</button>
+            </form>
+            <p class="pipe-error" role="alert" data-data-error hidden></p>
+            <aside class="callout callout--info" data-model></aside>
+            <figure class="chart chart--full"><figcaption><strong>The data with the least-squares line and parabola</strong></figcaption><div data-chart="fit"></div></figure>
+            <div data-fits></div>
+            <div class="stat-row" data-r2-tiles></div>
+            <h4>All datasets</h4>
+            <div data-overview></div>
+            <p>On the U-shaped data the line explains nothing and the parabola almost 90%: here a low $r$ did not mean a weak relationship, only a non-linear one. On the convex response times the line is already good ($r^2 \approx 0.91$) and the parabola still adds about 5 points. On the linear firewall data the gain is 0.004 and the adjusted $R^2$ is almost the same as the line's: the curvature is noise. On the symmetric S-curve $\hat c = 0$ and the two coefficients are identical, as the theory predicts. In every row $R^2 = r(y, \hat y)^2$.</p>
+          </section>
+
+          <section class="hw-card" aria-labelledby="conc-heading">
+            <h3 id="conc-heading">Conclusions</h3>
+            <ul>
+              <li>Simulated from its definition, without any exponential draw, the Poisson process produces exponential interarrival times and Erlang arrival times, with the theoretical means and variances and KS distances within sampling error. The proofs derive both from the Poisson law of $N(t)$, through $\{X_1 &gt; t\} = \{N(t) = 0\}$ and $\{T_n \le t\} = \{N(t) \ge n\}$.</li>
+              <li>Cauchy–Schwarz follows from $\|x - ty\|^2 \ge 0$, and applied to centred data it makes $r$ the cosine of an angle, hence $|r| \le 1$. Hölder generalizes it to conjugate exponents through Young's inequality.</li>
+              <li>The parabola is fitted with the same least-squares method as the line, with three normal equations. Its $R^2$ is the squared correlation between $y$ and the fitted values, it is never below $r^2$, and it equals $r^2$ exactly when the fitted quadratic coefficient is zero.</li>
+            </ul>
+          </section>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-title">Statistics in Cybersecurity</p>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="../../index.html"><i class="fa-solid fa-house" aria-hidden="true"></i>Home</a>
+          <a href="../../homework.html"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Homework</a>
+          <a href="../../about.html"><i class="fa-solid fa-user" aria-hidden="true"></i>About</a>
+        </nav>
+        <div class="footer-contact">
+          <a href="mailto:desanctis.2046739@studenti.uniroma1.it"><i class="fa-regular fa-envelope" aria-hidden="true"></i>desanctis.2046739@studenti.uniroma1.it</a>
+          <p><i class="fa-solid fa-id-card" aria-hidden="true"></i>Matricola 2046739</p>
+        </div>
+        <p class="footer-copyright">© <span data-current-year></span> Giada De Sanctis</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
